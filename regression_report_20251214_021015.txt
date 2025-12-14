@@ -1,0 +1,146 @@
+
+======================================================================
+  MCP COMPREHENSIVE REGRESSION TEST REPORT
+======================================================================
+
+  Report Generated: 2025-12-14 02:10:15
+  Test Duration: 52.4 seconds
+  Gateway URL: http://localhost:8080
+  Gateway Status: HEALTHY
+
+----------------------------------------------------------------------
+  SUMMARY
+----------------------------------------------------------------------
+
+  Total Servers Configured: 14
+  Servers Tested: 14
+  Servers Passed: 14
+  Servers Failed: 0
+
+  Total Tools Found: 235
+  Tools Tested (Passed): 32
+  Tools Tested (Failed): 0
+
+----------------------------------------------------------------------
+  SERVER DETAILS
+----------------------------------------------------------------------
+
+  [PASS] oci-cost
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 24
+       Tool Tests:
+         [PASS] healthcheck: PASSED (1032ms)
+         [PASS] doctor: PASSED (1725ms)
+         [PASS] cost_by_compartment_daily: PASSED (1303ms)
+
+  [PASS] oci-compute
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 9
+       Tool Tests:
+         [PASS] healthcheck: PASSED (853ms)
+         [PASS] doctor: PASSED (710ms)
+         [PASS] list_instances: PASSED (3136ms)
+
+  [PASS] oci-network
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 9
+       Tool Tests:
+         [PASS] healthcheck: PASSED (774ms)
+         [PASS] doctor: PASSED (784ms)
+         [PASS] list_vcns: PASSED (4135ms)
+
+  [PASS] oci-security
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 8
+       Tool Tests:
+         [PASS] healthcheck: PASSED (966ms)
+         [PASS] doctor: PASSED (952ms)
+
+  [PASS] oci-db
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 27
+       Tool Tests:
+         [PASS] healthcheck: PASSED (717ms)
+         [PASS] doctor: PASSED (725ms)
+         [PASS] list_db_systems: PASSED (3112ms)
+
+  [PASS] oci-observability
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 29
+       Tool Tests:
+         [PASS] healthcheck: PASSED (1124ms)
+         [PASS] doctor: PASSED (1118ms)
+
+  [PASS] oci-inventory
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 13
+       Tool Tests:
+         [PASS] healthcheck: PASSED (677ms)
+         [PASS] doctor: PASSED (767ms)
+
+  [PASS] oci-agents
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 18
+       Tool Tests:
+         [PASS] healthcheck: PASSED (697ms)
+         [PASS] doctor: PASSED (747ms)
+
+  [PASS] oci-blockstorage
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 4
+       Tool Tests:
+         [PASS] healthcheck: PASSED (676ms)
+         [PASS] doctor: PASSED (705ms)
+
+  [PASS] oci-loadbalancer
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 4
+       Tool Tests:
+         [PASS] healthcheck: PASSED (752ms)
+         [PASS] doctor: PASSED (797ms)
+
+  [PASS] oci-loganalytics
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 2
+       Tool Tests:
+         [PASS] healthcheck: PASSED (749ms)
+         [PASS] doctor: PASSED (701ms)
+
+  [PASS] oci-unified
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 37
+       Tool Tests:
+         [PASS] healthcheck: PASSED (885ms)
+         [PASS] doctor: PASSED (868ms)
+
+  [PASS] finopsai
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 12
+       Tool Tests:
+         [PASS] templates: PASSED (738ms)
+
+  [PASS] opsi
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 39
+       Tool Tests:
+         [PASS] ping: PASSED (836ms)
+         [PASS] whoami: PASSED (814ms)
+         [PASS] list_oci_profiles: PASSED (825ms)
+
+======================================================================
+  END OF REPORT
+======================================================================

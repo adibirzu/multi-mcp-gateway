@@ -1,0 +1,215 @@
+# MCP Server Configuration
+#
+# This file configures MCP servers for different deployment scenarios:
+# - Local STDIO servers (same host, spawn process)
+# - Remote HTTP servers (different host, HTTP endpoint)
+# - Remote SSE servers (different host, SSE endpoint)
+# - Gateway-proxied servers (through MCP HTTP gateway)
+#
+# Environment variables can be used with ${VAR} syntax
+
+# Gateway configurations
+gateways:
+  # Local development gateway
+  local:
+    url: http://localhost:8080
+    timeout: 60
+
+  # Production gateway (example)
+  # production:
+  #   url: https://mcp-gateway.internal.example.com:8080
+  #   timeout: 120
+  #   auth:
+  #     type: bearer
+  #     token: ${MCP_GATEWAY_TOKEN}
+
+# Server configurations
+servers:
+  # =========================================================================
+  # Local STDIO Servers (spawn process on same host)
+  # =========================================================================
+
+  # OCI Cost Management Server
+  oci-cost:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.cost.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+    timeout: 60
+
+  # OCI Compute Server
+  oci-compute:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.compute.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # OCI Network Server
+  oci-network:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.network.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # OCI Security Server
+  oci-security:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.security.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # OCI Database Server
+  oci-db:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.db.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # OCI Observability Server
+  oci-observability:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.observability.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # OCI Inventory Server
+  oci-inventory:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_servers.inventory.server"]
+    cwd: ${MCP_BASE_PATH}/mcp-oci
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # FinOpsAI Server
+  finopsai:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "finopsai_mcp.server"]
+    cwd: ${MCP_BASE_PATH}/finopsai-mcp
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # OPSI Server
+  opsi:
+    type: stdio
+    command: ${MCP_PYTHON:-python}
+    args: ["-m", "mcp_oci_opsi"]
+    cwd: ${MCP_BASE_PATH}/opsi
+    env:
+      OCI_PROFILE: ${OCI_PROFILE:-DEFAULT}
+
+  # =========================================================================
+  # Gateway-Proxied Servers (connect through MCP HTTP gateway)
+  # Use these when you want to connect through a centralized gateway
+  # =========================================================================
+
+  # Cost server via local gateway
+  gateway-cost:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: oci-cost
+    timeout: 60
+
+  # Compute server via local gateway
+  gateway-compute:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: oci-compute
+
+  # All servers via gateway (useful for remote testing)
+  gateway-network:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: oci-network
+
+  gateway-security:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: oci-security
+
+  gateway-db:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: oci-db
+
+  gateway-observability:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: oci-observability
+
+  gateway-finopsai:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: finopsai
+
+  gateway-opsi:
+    type: gateway
+    gateway_url: http://localhost:8080
+    server_name: opsi
+
+  # =========================================================================
+  # Remote HTTP Servers (direct HTTP connection to remote MCP server)
+  # Uncomment and configure for distributed deployments
+  # =========================================================================
+
+  # Example: Remote cost server running as HTTP endpoint
+  # remote-cost:
+  #   type: http
+  #   url: https://cost-mcp.internal.example.com:8080
+  #   headers:
+  #     X-Client-ID: ${CLIENT_ID}
+  #   auth:
+  #     type: bearer
+  #     token: ${COST_SERVER_TOKEN}
+  #   timeout: 60
+  #   verify_ssl: true
+
+  # Example: Remote compute server
+  # remote-compute:
+  #   type: http
+  #   url: https://compute-mcp.internal.example.com:8080
+  #   auth:
+  #     type: api_key
+  #     api_key: ${COMPUTE_API_KEY}
+  #     api_key_header: X-API-Key
+
+  # =========================================================================
+  # Remote SSE Servers (Server-Sent Events connection)
+  # Use for long-running connections with streaming updates
+  # =========================================================================
+
+  # Example: SSE-based MCP server
+  # sse-monitoring:
+  #   type: sse
+  #   url: https://monitoring-mcp.internal.example.com/sse
+  #   auth:
+  #     type: bearer
+  #     token: ${MONITORING_TOKEN}
+
+# =========================================================================
+# Environment-Specific Overrides
+# These can be loaded based on environment
+# =========================================================================
+
+# Example production config (in separate file: mcp_servers_prod.yaml)
+# servers:
+#   oci-cost:
+#     type: gateway
+#     gateway_url: https://mcp-gateway.prod.internal:8080
+#     server_name: oci-cost
+#     auth:
+#       type: oci
+#       oci_profile: PROD

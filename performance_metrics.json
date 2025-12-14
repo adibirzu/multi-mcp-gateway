@@ -1,0 +1,550 @@
+{
+  "timestamp": "2025-12-14T02:25:38.098275",
+  "total_duration_seconds": 23.955857458990067,
+  "summary": {
+    "total_servers": 14,
+    "servers_loaded": 14,
+    "servers_failed": 0,
+    "avg_load_time_ms": 910.9650684975869,
+    "min_load_time_ms": 608.902499996475,
+    "max_load_time_ms": 1523.2502089929767,
+    "total_tools": 235,
+    "avg_tool_response_ms": 24.81673660169315
+  },
+  "servers": {
+    "oci-cost": {
+      "name": "oci-cost",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 1523.2502089929767,
+      "tools_listing_time_ms": 2.2045829973649234,
+      "tool_count": 24,
+      "total_response_time_ms": 188.7362909959241,
+      "avg_response_time_ms": 62.91209699864137,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.7338053294224665,
+          "min_time_ms": 1.5478749992325902,
+          "max_time_ms": 2.0364579977467656,
+          "std_dev_ms": 0.2643793009559383,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 182.82101366882367,
+          "min_time_ms": 1.722416011034511,
+          "max_time_ms": 544.9100410041865,
+          "std_dev_ms": 313.5783007680535,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "cost_by_compartment_daily": {
+          "name": "cost_by_compartment_daily",
+          "invocations": 3,
+          "avg_time_ms": 4.18147199767797,
+          "min_time_ms": 3.173958000843413,
+          "max_time_ms": 5.878374999156222,
+          "std_dev_ms": 1.4781443518762079,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-compute": {
+      "name": "oci-compute",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 817.2426660021301,
+      "tools_listing_time_ms": 60.67375000566244,
+      "tool_count": 9,
+      "total_response_time_ms": 282.381707331903,
+      "avg_response_time_ms": 94.127235777301,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 4.63505533116404,
+          "min_time_ms": 2.761958006885834,
+          "max_time_ms": 7.330832988373004,
+          "std_dev_ms": 2.3929598506364758,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 4.539513334748335,
+          "min_time_ms": 4.031040996778756,
+          "max_time_ms": 5.140416003996506,
+          "std_dev_ms": 0.5604335386689919,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "list_instances": {
+          "name": "list_instances",
+          "invocations": 3,
+          "avg_time_ms": 273.2071386659906,
+          "min_time_ms": 37.43766699335538,
+          "max_time_ms": 640.4351660021348,
+          "std_dev_ms": 322.27706999655226,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-network": {
+      "name": "oci-network",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 1023.2933329971274,
+      "tools_listing_time_ms": 2.303542001754977,
+      "tool_count": 9,
+      "total_response_time_ms": 299.3769853346748,
+      "avg_response_time_ms": 99.79232844489161,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 4.24990233053298,
+          "min_time_ms": 1.7709159874357283,
+          "max_time_ms": 5.778958002338186,
+          "std_dev_ms": 2.16630478199672,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 3.1313609991533062,
+          "min_time_ms": 2.776833003736101,
+          "max_time_ms": 3.5471250012051314,
+          "std_dev_ms": 0.3887799206782979,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "list_vcns": {
+          "name": "list_vcns",
+          "invocations": 3,
+          "avg_time_ms": 291.9957220049885,
+          "min_time_ms": 48.89450001064688,
+          "max_time_ms": 644.9860410066321,
+          "std_dev_ms": 312.87056675652997,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-security": {
+      "name": "oci-security",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 1277.578834007727,
+      "tools_listing_time_ms": 2.0070410100743175,
+      "tool_count": 8,
+      "total_response_time_ms": 2.379041994572617,
+      "avg_response_time_ms": 1.1895209972863086,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.2292916605171438,
+          "min_time_ms": 0.8167089981725439,
+          "max_time_ms": 1.7588329938007519,
+          "std_dev_ms": 0.48182870796111693,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.1497503340554733,
+          "min_time_ms": 1.1300420010229573,
+          "max_time_ms": 1.1889589950442314,
+          "std_dev_ms": 0.033955855738391494,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-db": {
+      "name": "oci-db",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 894.7675839881413,
+      "tools_listing_time_ms": 8.75383299717214,
+      "tool_count": 27,
+      "total_response_time_ms": 168.81437499735816,
+      "avg_response_time_ms": 56.27145833245272,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 4.265166334031771,
+          "min_time_ms": 3.055833003600128,
+          "max_time_ms": 5.457708000903949,
+          "std_dev_ms": 1.2010255391298423,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 3.5489723328889036,
+          "min_time_ms": 2.322250002180226,
+          "max_time_ms": 4.3268330045975745,
+          "std_dev_ms": 1.0750329506974734,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "list_db_systems": {
+          "name": "list_db_systems",
+          "invocations": 3,
+          "avg_time_ms": 161.00023633043747,
+          "min_time_ms": 42.19274999923073,
+          "max_time_ms": 397.605541991652,
+          "std_dev_ms": 204.90682725849055,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-observability": {
+      "name": "oci-observability",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 1116.111582989106,
+      "tools_listing_time_ms": 2.516124994144775,
+      "tool_count": 29,
+      "total_response_time_ms": 2.8356943269803496,
+      "avg_response_time_ms": 1.4178471634901748,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.1765829985961318,
+          "min_time_ms": 0.9900000004563481,
+          "max_time_ms": 1.2709579896181822,
+          "std_dev_ms": 0.16158924887174053,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.659111328384218,
+          "min_time_ms": 1.4307500096037984,
+          "max_time_ms": 1.965958988876082,
+          "std_dev_ms": 0.2761018693342262,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-inventory": {
+      "name": "oci-inventory",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 623.07195799076,
+      "tools_listing_time_ms": 1.6408749943366274,
+      "tool_count": 13,
+      "total_response_time_ms": 36.832652995750934,
+      "avg_response_time_ms": 18.416326497875467,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.6073056661601488,
+          "min_time_ms": 1.3325420004548505,
+          "max_time_ms": 1.926625001942739,
+          "std_dev_ms": 0.2995372413678171,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 35.22534732959078,
+          "min_time_ms": 4.477624999708496,
+          "max_time_ms": 95.82237499125767,
+          "std_dev_ms": 52.48048789166536,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-agents": {
+      "name": "oci-agents",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 608.902499996475,
+      "tools_listing_time_ms": 3.9782909880159423,
+      "tool_count": 18,
+      "total_response_time_ms": 3.24497199714339,
+      "avg_response_time_ms": 1.622485998571695,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 2.1064580020417147,
+          "min_time_ms": 1.0508330014999956,
+          "max_time_ms": 3.7591250002151355,
+          "std_dev_ms": 1.4495018964382735,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.1385139951016754,
+          "min_time_ms": 0.9558329911669716,
+          "max_time_ms": 1.4606670010834932,
+          "std_dev_ms": 0.27982793625435487,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-blockstorage": {
+      "name": "oci-blockstorage",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 698.8864580052905,
+      "tools_listing_time_ms": 1.4370829885592684,
+      "tool_count": 4,
+      "total_response_time_ms": 2.548208663938567,
+      "avg_response_time_ms": 1.2741043319692835,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.073139001770566,
+          "min_time_ms": 0.8204159967135638,
+          "max_time_ms": 1.2798340030713007,
+          "std_dev_ms": 0.23314192885186827,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.475069662168001,
+          "min_time_ms": 1.2064170005032793,
+          "max_time_ms": 1.6757919947849587,
+          "std_dev_ms": 0.24194858651712514,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-loadbalancer": {
+      "name": "oci-loadbalancer",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 709.1296250000596,
+      "tools_listing_time_ms": 1.253999987966381,
+      "tool_count": 4,
+      "total_response_time_ms": 1.83775033413743,
+      "avg_response_time_ms": 0.918875167068715,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 0.7850003360848253,
+          "min_time_ms": 0.6817920075263828,
+          "max_time_ms": 0.9512499964330345,
+          "std_dev_ms": 0.14537042024351068,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.0527499980526045,
+          "min_time_ms": 0.8728339889785275,
+          "max_time_ms": 1.326500001596287,
+          "std_dev_ms": 0.24094984258080707,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-loganalytics": {
+      "name": "oci-loganalytics",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 633.2766249979613,
+      "tools_listing_time_ms": 1.069249992724508,
+      "tool_count": 2,
+      "total_response_time_ms": 3.81533333469027,
+      "avg_response_time_ms": 1.907666667345135,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.8254166692107294,
+          "min_time_ms": 1.6338330024154857,
+          "max_time_ms": 2.040125007624738,
+          "std_dev_ms": 0.20413074536273446,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.9899166654795408,
+          "min_time_ms": 1.7859169893199578,
+          "max_time_ms": 2.0973750069970265,
+          "std_dev_ms": 0.17675320694315672,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "oci-unified": {
+      "name": "oci-unified",
+      "project": "mcp-oci",
+      "status": "loaded",
+      "load_time_ms": 848.1245419970946,
+      "tools_listing_time_ms": 2.6084170094691217,
+      "tool_count": 37,
+      "total_response_time_ms": 3.0075276639157282,
+      "avg_response_time_ms": 1.5037638319578641,
+      "error": null,
+      "tools": {
+        "healthcheck": {
+          "name": "healthcheck",
+          "invocations": 3,
+          "avg_time_ms": 1.532416664607202,
+          "min_time_ms": 1.2592919956659898,
+          "max_time_ms": 1.972375001059845,
+          "std_dev_ms": 0.38470371405390574,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "doctor": {
+          "name": "doctor",
+          "invocations": 3,
+          "avg_time_ms": 1.4751109993085265,
+          "min_time_ms": 1.34862499544397,
+          "max_time_ms": 1.5718750073574483,
+          "std_dev_ms": 0.11455430909088717,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "finopsai": {
+      "name": "finopsai",
+      "project": "finopsai-mcp",
+      "status": "loaded",
+      "load_time_ms": 760.9612090018345,
+      "tools_listing_time_ms": 2.1997090079821646,
+      "tool_count": 12,
+      "total_response_time_ms": 4.286875327428182,
+      "avg_response_time_ms": 4.286875327428182,
+      "error": null,
+      "tools": {
+        "templates": {
+          "name": "templates",
+          "invocations": 3,
+          "avg_time_ms": 4.286875327428182,
+          "min_time_ms": 3.488249989459291,
+          "max_time_ms": 4.890791999059729,
+          "std_dev_ms": 0.7212590524448613,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    },
+    "opsi": {
+      "name": "opsi",
+      "project": "opsi",
+      "status": "loaded",
+      "load_time_ms": 1218.913832999533,
+      "tools_listing_time_ms": 2.2236670047277585,
+      "tool_count": 39,
+      "total_response_time_ms": 5.3811806622737395,
+      "avg_response_time_ms": 1.7937268874245798,
+      "error": null,
+      "tools": {
+        "ping": {
+          "name": "ping",
+          "invocations": 3,
+          "avg_time_ms": 1.8737223338879023,
+          "min_time_ms": 1.6869170067366213,
+          "max_time_ms": 2.087999993818812,
+          "std_dev_ms": 0.20194785820344616,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "whoami": {
+          "name": "whoami",
+          "invocations": 3,
+          "avg_time_ms": 1.7891113335887592,
+          "min_time_ms": 1.7332080024061725,
+          "max_time_ms": 1.8859590054489672,
+          "std_dev_ms": 0.08420538289081536,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        },
+        "list_oci_profiles": {
+          "name": "list_oci_profiles",
+          "invocations": 3,
+          "avg_time_ms": 1.7183469947970782,
+          "min_time_ms": 1.4305410004453734,
+          "max_time_ms": 1.9273749931016937,
+          "std_dev_ms": 0.2576149909469586,
+          "success_count": 3,
+          "error_count": 0,
+          "last_error": null
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,583 @@
+{
+  "start_time": "2025-12-14T02:09:22.781757",
+  "end_time": "2025-12-14T02:10:15.176194",
+  "gateway_url": "http://localhost:8080",
+  "gateway_status": "HEALTHY",
+  "summary": {
+    "total_servers": 14,
+    "servers_passed": 14,
+    "servers_failed": 0,
+    "total_tools": 235,
+    "tools_passed": 32,
+    "tools_failed": 0
+  },
+  "servers": {
+    "oci-cost": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 24,
+      "tools": [
+        "doctor",
+        "healthcheck",
+        "get_tenancy_info",
+        "get_cache_stats",
+        "refresh_local_cache",
+        "cost_by_compartment_daily",
+        "service_cost_drilldown",
+        "cost_by_tag_key_value",
+        "monthly_trend_forecast",
+        "focus_etl_healthcheck",
+        "budget_status_and_actions",
+        "schedule_report_create_or_list",
+        "object_storage_costs_and_tiering",
+        "top_cost_spikes_explain",
+        "per_compartment_unit_cost",
+        "forecast_vs_universal_credits",
+        "templates",
+        "skill_analyze_cost_trend",
+        "skill_detect_cost_anomalies",
+        "skill_get_service_breakdown",
+        "skill_generate_cost_optimization_report",
+        "get_cost_summary",
+        "get_usage_breakdown",
+        "detect_cost_anomaly"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 1032.0279598236084,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 1724.7068881988525,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "cost_by_compartment_daily": {
+          "status": "PASSED",
+          "duration_ms": 1302.5107383728027,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-compute": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 9,
+      "tools": [
+        "healthcheck",
+        "doctor",
+        "list_instances",
+        "create_instance",
+        "start_instance",
+        "stop_instance",
+        "restart_instance",
+        "get_instance_metrics",
+        "get_instance_details_with_ips"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 852.5481224060059,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 710.1986408233643,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "list_instances": {
+          "status": "PASSED",
+          "duration_ms": 3135.6780529022217,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-network": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 9,
+      "tools": [
+        "healthcheck",
+        "doctor",
+        "list_vcns",
+        "create_vcn",
+        "list_subnets",
+        "create_subnet",
+        "summarize_public_endpoints",
+        "create_vcn_with_subnets",
+        "create_vcn_with_subnets_rest"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 774.022102355957,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 783.5557460784912,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "list_vcns": {
+          "status": "PASSED",
+          "duration_ms": 4135.075092315674,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-security": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 8,
+      "tools": [
+        "healthcheck",
+        "list_compartments",
+        "list_iam_users",
+        "list_groups",
+        "list_policies",
+        "list_cloud_guard_problems",
+        "list_data_safe_findings",
+        "doctor"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 965.933084487915,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 952.1980285644531,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-db": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 27,
+      "tools": [
+        "healthcheck",
+        "doctor",
+        "list_autonomous_databases",
+        "list_db_systems",
+        "start_db_system",
+        "stop_db_system",
+        "restart_db_system",
+        "start_autonomous_database",
+        "stop_autonomous_database",
+        "restart_autonomous_database",
+        "get_db_cpu_snapshot",
+        "query_multicloud_costs",
+        "get_cost_summary_by_cloud",
+        "get_autonomous_database",
+        "get_db_metrics",
+        "skill_analyze_cost_trend",
+        "skill_detect_cost_anomalies",
+        "skill_get_service_breakdown",
+        "skill_generate_cost_optimization_report",
+        "skill_run_infrastructure_discovery",
+        "skill_generate_capacity_report",
+        "skill_detect_infrastructure_changes",
+        "skill_generate_infrastructure_audit",
+        "skill_analyze_network_topology",
+        "skill_assess_network_security",
+        "skill_diagnose_network_connectivity",
+        "skill_generate_network_report"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 716.7930603027344,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 724.8880863189697,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "list_db_systems": {
+          "status": "PASSED",
+          "duration_ms": 3111.8557453155518,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-observability": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 29,
+      "tools": [
+        "list_la_namespaces",
+        "set_la_namespace",
+        "get_la_namespace",
+        "run_log_analytics_query",
+        "run_saved_search",
+        "emit_test_log",
+        "build_advanced_query",
+        "correlate_threat_intelligence",
+        "execute_logan_query",
+        "search_security_events",
+        "get_mitre_techniques",
+        "analyze_ip_activity",
+        "execute_statistical_analysis",
+        "execute_advanced_analytics",
+        "correlate_metrics_with_logs",
+        "validate_query",
+        "get_documentation",
+        "check_oci_connection",
+        "quick_checks",
+        "oci_observability_get_recent_calls",
+        "oci_observability_clear_recent_calls",
+        "get_mcp_otel_capabilities",
+        "create_traced_operation",
+        "send_test_trace_notification",
+        "analyze_trace_correlation",
+        "get_observability_metrics_summary",
+        "diagnostics_loganalytics_stats",
+        "doctor",
+        "doctor_all"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 1123.8720417022705,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 1117.9358959197998,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-inventory": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 13,
+      "tools": [
+        "healthcheck",
+        "doctor",
+        "get_tenancy_info",
+        "get_cache_stats",
+        "refresh_local_cache",
+        "run_showoci",
+        "run_showoci_simple",
+        "generate_compute_capacity_report",
+        "list_streams_inventory",
+        "list_functions_applications_inventory",
+        "list_security_lists_inventory",
+        "list_load_balancers_inventory",
+        "list_all_discovery"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 677.0868301391602,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 766.8452262878418,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-agents": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 18,
+      "tools": [
+        "healthcheck",
+        "doctor",
+        "list_agents",
+        "create_agent",
+        "get_agent",
+        "update_agent",
+        "delete_agent",
+        "test_agent_message",
+        "create_agent_endpoint",
+        "list_agent_endpoints",
+        "get_agent_endpoint",
+        "update_agent_endpoint",
+        "delete_agent_endpoint",
+        "create_knowledge_base",
+        "list_knowledge_bases",
+        "get_knowledge_base",
+        "update_knowledge_base",
+        "delete_knowledge_base"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 697.2699165344238,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 746.6609477996826,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-blockstorage": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 4,
+      "tools": [
+        "healthcheck",
+        "list_volumes",
+        "create_volume",
+        "doctor"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 676.4459609985352,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 705.2180767059326,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-loadbalancer": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 4,
+      "tools": [
+        "healthcheck",
+        "list_load_balancers",
+        "create_load_balancer",
+        "doctor"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 752.0909309387207,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 796.6058254241943,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-loganalytics": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 2,
+      "tools": [
+        "healthcheck",
+        "doctor"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 749.1371631622314,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 700.8240222930908,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "oci-unified": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 37,
+      "tools": [
+        "healthcheck",
+        "doctor",
+        "list_autonomous_databases",
+        "list_db_systems",
+        "start_db_system",
+        "stop_db_system",
+        "restart_db_system",
+        "start_autonomous_database",
+        "stop_autonomous_database",
+        "restart_autonomous_database",
+        "get_db_cpu_snapshot",
+        "get_autonomous_database",
+        "get_db_metrics",
+        "query_multicloud_costs",
+        "get_cost_summary_by_cloud",
+        "inventory_run_showoci",
+        "inventory_full_discovery",
+        "inventory_capacity_report",
+        "skill_analyze_cost_trend",
+        "skill_detect_cost_anomalies",
+        "skill_get_service_breakdown",
+        "skill_generate_cost_optimization_report",
+        "skill_run_infrastructure_discovery",
+        "skill_generate_capacity_report",
+        "skill_detect_infrastructure_changes",
+        "skill_generate_infrastructure_audit",
+        "skill_analyze_network_topology",
+        "skill_assess_network_security",
+        "skill_diagnose_network_connectivity",
+        "skill_generate_network_report",
+        "skill_assess_compute_fleet_health",
+        "skill_analyze_instance_performance",
+        "skill_recommend_compute_rightsizing",
+        "skill_generate_compute_fleet_report",
+        "skill_assess_cloud_guard_posture",
+        "skill_assess_iam_security",
+        "skill_generate_security_report"
+      ],
+      "tool_tests": {
+        "healthcheck": {
+          "status": "PASSED",
+          "duration_ms": 884.523868560791,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "doctor": {
+          "status": "PASSED",
+          "duration_ms": 867.9931163787842,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "finopsai": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 12,
+      "tools": [
+        "templates",
+        "cost_by_compartment_daily",
+        "service_cost_drilldown",
+        "cost_by_tag_key_value",
+        "monthly_trend_forecast",
+        "focus_etl_healthcheck",
+        "budget_status_and_actions",
+        "schedule_report_create_or_list",
+        "object_storage_costs_and_tiering",
+        "top_cost_spikes_explain",
+        "per_compartment_unit_cost",
+        "forecast_vs_universal_credits"
+      ],
+      "tool_tests": {
+        "templates": {
+          "status": "PASSED",
+          "duration_ms": 738.0809783935547,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    },
+    "opsi": {
+      "connectivity": "PASSED",
+      "tools_listing": "PASSED",
+      "tool_count": 39,
+      "tools": [
+        "ping",
+        "whoami",
+        "list_oci_profiles",
+        "get_profile_info",
+        "build_database_cache",
+        "get_fleet_summary",
+        "search_databases",
+        "get_databases_by_compartment",
+        "get_cached_statistics",
+        "list_cached_compartments",
+        "refresh_cache_if_needed",
+        "refresh_all_caches",
+        "get_cached_database",
+        "list_cached_regions",
+        "get_compartment_tree",
+        "list_enhanced_compartments",
+        "list_database_insights",
+        "query_warehouse_standard",
+        "list_sql_texts",
+        "get_operations_insights_summary",
+        "summarize_database_insights",
+        "get_sqlwatch_status",
+        "enable_sqlwatch",
+        "disable_sqlwatch",
+        "get_sqlwatch_work_request",
+        "list_compartments",
+        "skill_discover_databases",
+        "skill_get_fleet_summary",
+        "skill_search_databases",
+        "skill_get_database_by_name",
+        "skill_analyze_cpu_usage",
+        "skill_analyze_memory_usage",
+        "skill_analyze_io_performance",
+        "skill_get_performance_summary",
+        "skill_find_cost_opportunities",
+        "skill_get_savings_summary",
+        "list_programmatic_skills",
+        "get_skill_recommendations",
+        "health"
+      ],
+      "tool_tests": {
+        "ping": {
+          "status": "PASSED",
+          "duration_ms": 836.4040851593018,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "whoami": {
+          "status": "PASSED",
+          "duration_ms": 814.1930103302002,
+          "message": "Tool executed successfully",
+          "error": null
+        },
+        "list_oci_profiles": {
+          "status": "PASSED",
+          "duration_ms": 825.4280090332031,
+          "message": "Tool executed successfully",
+          "error": null
+        }
+      },
+      "errors": []
+    }
+  }
+}

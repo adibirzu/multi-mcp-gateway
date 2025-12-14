@@ -1,0 +1,160 @@
+
+======================================================================
+  MCP COMPREHENSIVE REGRESSION TEST REPORT
+======================================================================
+
+  Report Generated: 2025-12-14 02:05:11
+  Test Duration: 46.9 seconds
+  Gateway URL: http://localhost:8080
+  Gateway Status: HEALTHY
+
+----------------------------------------------------------------------
+  SUMMARY
+----------------------------------------------------------------------
+
+  Total Servers Configured: 14
+  Servers Tested: 14
+  Servers Passed: 13
+  Servers Failed: 1
+
+  Total Tools Found: 233
+  Tools Tested (Passed): 27
+  Tools Tested (Failed): 2
+
+----------------------------------------------------------------------
+  SERVER DETAILS
+----------------------------------------------------------------------
+
+  [PASS] oci-cost
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 24
+       Tool Tests:
+         [PASS] healthcheck: PASSED (1039ms)
+         [PASS] doctor: PASSED (1587ms)
+         [PASS] cost_by_compartment_daily: PASSED (1044ms)
+
+  [PASS] oci-compute
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 9
+       Tool Tests:
+         [PASS] healthcheck: PASSED (715ms)
+         [PASS] doctor: PASSED (782ms)
+         [PASS] list_instances: PASSED (3100ms)
+
+  [PASS] oci-network
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 9
+       Tool Tests:
+         [PASS] healthcheck: PASSED (742ms)
+         [PASS] doctor: PASSED (731ms)
+         [PASS] list_vcns: PASSED (3017ms)
+
+  [PASS] oci-security
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 8
+       Tool Tests:
+         [PASS] healthcheck: PASSED (861ms)
+         [PASS] doctor: PASSED (982ms)
+
+  [PASS] oci-db
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 27
+       Tool Tests:
+         [PASS] healthcheck: PASSED (720ms)
+         [PASS] doctor: PASSED (720ms)
+         [PASS] list_db_systems: PASSED (2998ms)
+
+  [PASS] oci-observability
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 29
+       Tool Tests:
+         [PASS] healthcheck: PASSED (1083ms)
+         [PASS] doctor: PASSED (1097ms)
+
+  [PASS] oci-inventory
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 13
+       Tool Tests:
+         [PASS] healthcheck: PASSED (637ms)
+         [PASS] doctor: PASSED (730ms)
+
+  [PASS] oci-agents
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 18
+       Tool Tests:
+         [PASS] healthcheck: PASSED (637ms)
+         [PASS] doctor: PASSED (626ms)
+
+  [PASS] oci-blockstorage
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 4
+       Tool Tests:
+         [PASS] healthcheck: PASSED (716ms)
+         [PASS] doctor: PASSED (715ms)
+
+  [PASS] oci-loadbalancer
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 4
+       Tool Tests:
+         [PASS] healthcheck: PASSED (714ms)
+         [PASS] doctor: PASSED (716ms)
+
+  [PASS] oci-loganalytics
+       Connectivity: PASSED
+       Tools Listing: FAILED
+       Tools Count: 0
+       Tool Tests:
+         [FAIL] healthcheck: FAILED (636ms)
+              Error: Connection closed
+         [FAIL] doctor: FAILED (641ms)
+              Error: Connection closed
+       Errors:
+         - Tools listing returned 500: {"detail":"Connection closed"}
+
+  [PASS] oci-unified
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 37
+       Tool Tests:
+         [PASS] healthcheck: PASSED (865ms)
+         [PASS] doctor: PASSED (908ms)
+
+  [PASS] finopsai
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 12
+       Tool Tests:
+         [PASS] templates: PASSED (698ms)
+
+  [PASS] opsi
+       Connectivity: PASSED
+       Tools Listing: PASSED
+       Tools Count: 39
+
+----------------------------------------------------------------------
+  FAILED SERVERS (NEED ATTENTION)
+----------------------------------------------------------------------
+
+  - oci-loganalytics:
+      Tools listing returned 500: {"detail":"Connection closed"}
+
+----------------------------------------------------------------------
+  FAILED TOOLS (NEED ATTENTION)
+----------------------------------------------------------------------
+
+  - oci-loganalytics/healthcheck: Tool failed: Connection closed
+  - oci-loganalytics/doctor: Tool failed: Connection closed
+
+======================================================================
+  END OF REPORT
+======================================================================
