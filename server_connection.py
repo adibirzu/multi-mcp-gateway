@@ -594,6 +594,16 @@ class MCPConnectionManager:
         conn = await self.get_connection(server_name)
         return await conn.list_tools()
 
+    async def list_resources(self, server_name: str) -> List[Dict[str, Any]]:
+        """List resources on a specific server"""
+        conn = await self.get_connection(server_name)
+        return await conn.list_resources()
+
+    async def read_resource(self, server_name: str, uri: str) -> Any:
+        """Read a resource from a specific server"""
+        conn = await self.get_connection(server_name)
+        return await conn.read_resource(uri)
+
     async def list_all_tools(self) -> Dict[str, List[Dict[str, Any]]]:
         """List tools across all configured servers"""
         all_tools = {}
