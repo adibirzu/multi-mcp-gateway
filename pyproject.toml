@@ -68,10 +68,10 @@ all = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/yourorg/multi-mcp-gateway"
-Documentation = "https://github.com/yourorg/multi-mcp-gateway#readme"
-Repository = "https://github.com/yourorg/multi-mcp-gateway.git"
-Issues = "https://github.com/yourorg/multi-mcp-gateway/issues"
+Homepage = "https://github.com/adibirzu/multi-mcp-gateway"
+Documentation = "https://github.com/adibirzu/multi-mcp-gateway#readme"
+Repository = "https://github.com/adibirzu/multi-mcp-gateway.git"
+Issues = "https://github.com/adibirzu/multi-mcp-gateway/issues"
 
 [project.scripts]
 mcp-gateway = "mcp_http_gateway:main"

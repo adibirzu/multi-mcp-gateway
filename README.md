@@ -45,7 +45,7 @@ A unified HTTP gateway for managing and orchestrating multiple Model Context Pro
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourorg/multi-mcp-gateway.git
+git clone https://github.com/adibirzu/multi-mcp-gateway.git
 cd multi-mcp-gateway
 
 # Run the setup script (installs all prerequisites)
@@ -66,7 +66,7 @@ The setup script automatically:
 
 ```bash
 # Clone the repository
-git clone https://github.com/yourorg/multi-mcp-gateway.git
+git clone https://github.com/adibirzu/multi-mcp-gateway.git
 cd multi-mcp-gateway
 
 # Create virtual environment
@@ -114,11 +114,19 @@ curl -X POST http://localhost:8080/servers/my-server/tools/my-tool \
   -d '{"arguments": {"param1": "value1"}}'
 ```
 
-## OCI MCP Servers
+## Tested OCI MCP Servers
 
-This gateway works seamlessly with the **OCI MCP Servers** collection - a comprehensive set of MCP servers for Oracle Cloud Infrastructure operations. These servers provide LLM-friendly tools for cloud management.
+This gateway has been tested with the following OCI MCP server repositories. All servers use environment variables for configuration - **no hardcoded tenancy data**.
 
-### Available OCI MCP Servers
+### Available Repositories
+
+| Repository | Description | Key Capabilities |
+|------------|-------------|------------------|
+| [mcp-oci](https://github.com/adibirzu/mcp-oci) | Core OCI MCP Servers | Compute, Storage, Network, Database, Cost, Security |
+| [mcp_oci_opsi](https://github.com/adibirzu/mcp_oci_opsi) | Operations Insights | Database performance, SQL insights, capacity planning |
+| [mcp-oci-logan-server](https://github.com/adibirzu/mcp-oci-logan-server) | Log Analytics | Log search, queries, dashboards |
+
+### mcp-oci Servers
 
 | Server | Description | Key Tools |
 |--------|-------------|-----------|
@@ -130,11 +138,20 @@ This gateway works seamlessly with the **OCI MCP Servers** collection - a compre
 | **loadbalancer** | Load balancer management | list_load_balancers, get_lb_health |
 | **cost** | Cost analysis and reporting | get_cost_summary, forecast_costs, get_usage_report |
 | **security** | Security and IAM | list_policies, list_users, audit_permissions |
-| **inventory** | Resource inventory | get_resource_summary, search_resources |
-| **loganalytics** | Log Analytics queries | search_logs, get_log_groups, create_query |
-| **observability** | Monitoring and APM | get_metrics, list_alarms, query_apm |
-| **agents** | OCI Agent management | list_agents, get_agent_status |
-| **unified** | Cross-service operations | get_environment_summary, health_check_all |
+
+### mcp_oci_opsi Server
+
+| Server | Description | Key Tools |
+|--------|-------------|-----------|
+| **opsi** | Database Performance Insights | list_database_insights, summarize_sql_insights |
+| **dbm** | Database Management | list_managed_databases, get_awr_snapshots, run_addm |
+| **cache** | Performance Data Caching | build_database_cache, get_cached_insights |
+
+### mcp-oci-logan-server
+
+| Server | Description | Key Tools |
+|--------|-------------|-----------|
+| **logan** | Log Analytics | search_logs, list_sources, get_log_groups, run_query |
 
 ### Using OCI MCP Servers with the Gateway
 
@@ -204,17 +221,35 @@ curl -X POST http://localhost:8080/servers/oci-cost/tools/get_cost_summary \
   -d '{"arguments": {"time_range": "LAST_30_DAYS"}}'
 ```
 
-### OCI MCP Servers Repository
+### Security: Environment Variables Only
 
-Get the full OCI MCP Servers collection:
+All OCI MCP servers are configured to use environment variables for sensitive data. **Never hardcode tenancy OCIDs or credentials**:
 
 ```bash
-git clone https://github.com/yourorg/mcp-oci.git
-cd mcp-oci
-pip install -e .
+# .env.local (never committed to git)
+OCI_CONFIG_FILE=~/.oci/config
+OCI_CONFIG_PROFILE=DEFAULT
+OCI_COMPARTMENT_ID=ocid1.compartment.oc1..example  # Set your compartment
+OCI_TENANCY_ID=ocid1.tenancy.oc1..example          # Set your tenancy
 ```
 
-See [mcp-oci](https://github.com/yourorg/mcp-oci) for detailed documentation on each OCI MCP server.
+### Installing OCI MCP Servers
+
+```bash
+# Core OCI servers (compute, storage, network, db, cost, security)
+git clone https://github.com/adibirzu/mcp-oci.git
+cd mcp-oci && pip install -e .
+
+# Operations Insights server (OPSI)
+git clone https://github.com/adibirzu/mcp_oci_opsi.git
+cd mcp_oci_opsi && pip install -e .
+
+# Log Analytics server
+git clone https://github.com/adibirzu/mcp-oci-logan-server.git
+cd mcp-oci-logan-server && npm install
+```
+
+See each repository for detailed documentation.
 
 ## Configuration
 
@@ -543,9 +578,11 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 - [Model Context Protocol](https://modelcontextprotocol.io/) - MCP specification
 - [MCP Inspector](https://github.com/modelcontextprotocol/inspector) - MCP debugging tool
 - [FastMCP](https://github.com/jlowin/fastmcp) - Python MCP framework
-- [mcp-oci](https://github.com/yourorg/mcp-oci) - OCI MCP Servers collection
+- [mcp-oci](https://github.com/adibirzu/mcp-oci) - OCI MCP Servers collection
+- [mcp_oci_opsi](https://github.com/adibirzu/mcp_oci_opsi) - OCI Operations Insights MCP Server
+- [mcp-oci-logan-server](https://github.com/adibirzu/mcp-oci-logan-server) - OCI Log Analytics MCP Server
 
 ## Support
 
-- **Issues**: [GitHub Issues](https://github.com/yourorg/multi-mcp-gateway/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourorg/multi-mcp-gateway/discussions)
+- **Issues**: [GitHub Issues](https://github.com/adibirzu/multi-mcp-gateway/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/adibirzu/multi-mcp-gateway/discussions)

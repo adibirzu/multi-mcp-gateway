@@ -159,7 +159,7 @@ wsl --install -d Ubuntu
 
 ```bash
 # 1. Clone the repository
-git clone https://github.com/yourorg/multi-mcp-gateway.git
+git clone https://github.com/adibirzu/multi-mcp-gateway.git
 cd multi-mcp-gateway
 
 # 2. Run setup script
@@ -186,7 +186,7 @@ curl http://localhost:8080/health
 ### Step 1: Clone and Setup
 
 ```bash
-git clone https://github.com/yourorg/multi-mcp-gateway.git
+git clone https://github.com/adibirzu/multi-mcp-gateway.git
 cd multi-mcp-gateway
 
 # Create virtual environment
@@ -431,7 +431,7 @@ ssh opc@<instance-ip>
 sudo dnf install -y python3.11 git
 
 # Clone and setup
-git clone https://github.com/yourorg/multi-mcp-gateway.git
+git clone https://github.com/adibirzu/multi-mcp-gateway.git
 cd multi-mcp-gateway
 ./scripts/setup.sh
 ```
@@ -796,8 +796,8 @@ curl -v http://localhost:8080/health
 
 ### Getting Help
 
-- **GitHub Issues**: [Report bugs](https://github.com/yourorg/multi-mcp-gateway/issues)
-- **Discussions**: [Ask questions](https://github.com/yourorg/multi-mcp-gateway/discussions)
+- **GitHub Issues**: [Report bugs](https://github.com/adibirzu/multi-mcp-gateway/issues)
+- **Discussions**: [Ask questions](https://github.com/adibirzu/multi-mcp-gateway/discussions)
 
 ---
 
