@@ -24,21 +24,62 @@ wheels/
 .venv/
 venv/
 ENV/
+.venv*/
 
 # IDE
 .idea/
 .vscode/
 *.swp
 *.swo
+*.sublime-*
 
 # Testing
 .pytest_cache/
 .coverage
 htmlcov/
+.tox/
+.nox/
 
 # Logs
 *.log
+logs/
 
 # Temporary files
 *.tmp
 *.bak
+*~
+
+# Configuration with secrets
+config/servers.yaml
+config/.env
+.env
+.env.local
+.env.*.local
+
+# Reports and generated files
+*_report*.json
+*_report*.txt
+storage_report_*.json
+db_backups_report_*.json
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker
+docker-compose.override.yml
+
+# OCI credentials (never commit)
+*.pem
+.oci/
+
+# Jupyter notebooks checkpoints
+.ipynb_checkpoints/
+
+# mypy
+.mypy_cache/
+.dmypy.json
+dmypy.json
+
+# Ruff
+.ruff_cache/

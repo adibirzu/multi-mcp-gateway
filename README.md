@@ -1,577 +1,551 @@
-# Shared Test Infrastructure for MCP Projects
+# Multi-MCP Gateway
 
-This module provides integration testing infrastructure for MCP servers with OCI GenAI Agent.
+A unified HTTP gateway for managing and orchestrating multiple Model Context Protocol (MCP) servers. Provides a single API endpoint to interact with any number of MCP servers, whether they're running locally (STDIO), remotely (HTTP/SSE), or through other gateways.
 
-## Overview
+[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![MCP Protocol](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io/)
 
-The shared test infrastructure solves the problem where **MCP servers cannot respond to LLM questions because they don't connect to the backend**. It provides:
+## Features
 
-1. **MCP HTTP Gateway** - Exposes MCP tools as HTTP endpoints for OCI GenAI Agent
-2. **Server Configuration** - Support for local STDIO, remote HTTP/SSE, and gateway-proxied servers
-3. **Agentic Platform** - Unified interface for all connection strategies
-4. **Integration Tests** - Pytest fixtures and tests using real OCI GenAI Agent Runtime
+- **Multi-Server Management**: Connect to multiple MCP servers through a single gateway
+- **Multiple Transport Types**: Support for STDIO, HTTP, SSE, and gateway-proxied servers
+- **Auto-Discovery**: Automatically discover local MCP servers in your project structure
+- **OAuth 2.0 Security**: Optional authentication with JWT validation, JWKS, and token introspection
+- **OCI Integration**: Built-in utilities for Oracle Cloud Infrastructure operations
+- **OpenTelemetry**: Full observability with tracing and metrics
+- **CORS Support**: Ready for web UI integration
+- **Connection Pooling**: High-performance connection management
 
 ## Architecture
 
-### Single Host Deployment
 ```
-User Question → OCI GenAI Agent → MCP HTTP Gateway → MCP Server → Real OCI APIs → Response
-```
-
-### Distributed Deployment
-```
-                                    ┌─────────────────────────────────────────────────┐
-                                    │              MCP HTTP Gateway                    │
-                                    │         (supports mixed server types)            │
-                                    │                                                  │
-User Question → OCI GenAI Agent →   │   ┌─── STDIO (local) ─── MCP Server A          │
-                                    │   │                                             │
-                                    │   ├─── HTTP (remote) ─── MCP Server B          │
-                                    │   │                       (different host)      │
-                                    │   │                                             │
-                                    │   ├─── SSE (remote) ──── MCP Server C          │
-                                    │   │                       (streaming)           │
-                                    │   │                                             │
-                                    │   └─── Gateway ───────── Another Gateway       │
-                                    │                          (proxy to remote)      │
-                                    └─────────────────────────────────────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                      Multi-MCP Gateway                          │
+│                    (HTTP API - Port 8080)                       │
+├─────────────────────────────────────────────────────────────────┤
+│  ┌──────────┐  ┌──────────┐  ┌──────────┐  ┌──────────────────┐ │
+│  │  OAuth   │  │  Server  │  │Connection│  │   OCI Utility    │ │
+│  │ Security │  │  Config  │  │  Manager │  │     Helpers      │ │
+│  └──────────┘  └──────────┘  └──────────┘  └──────────────────┘ │
+└─────────────────────────────────────────────────────────────────┘
+                              │
+          ┌───────────────────┼───────────────────┐
+          ▼                   ▼                   ▼
+    ┌──────────┐        ┌──────────┐        ┌──────────┐
+    │  STDIO   │        │   HTTP   │        │   SSE    │
+    │  Server  │        │  Server  │        │  Server  │
+    │ (Local)  │        │ (Remote) │        │ (Remote) │
+    └──────────┘        └──────────┘        └──────────┘
 ```
 
 ## Quick Start
 
-### 1. Install Dependencies
+### Automated Installation (Recommended)
 
 ```bash
-cd /Users/abirzu/dev/MCP/shared_test_infra
+# Clone the repository
+git clone https://github.com/yourorg/multi-mcp-gateway.git
+cd multi-mcp-gateway
+
+# Run the setup script (installs all prerequisites)
+./scripts/setup.sh
+
+# Or check prerequisites first
+./scripts/setup.sh --check
+```
+
+The setup script automatically:
+- Detects your OS (macOS, Ubuntu/Debian, RHEL/CentOS, Fedora)
+- Installs Python 3.11+, Git, curl
+- Optionally installs OCI CLI, Docker, Node.js
+- Creates virtual environment and installs dependencies
+- Sets up configuration files
+
+### Manual Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/yourorg/multi-mcp-gateway.git
+cd multi-mcp-gateway
+
+# Create virtual environment
+python3.11 -m venv .venv
+source .venv/bin/activate  # Linux/macOS
+# .venv\Scripts\activate   # Windows
+
+# Install dependencies
 pip install -r requirements.txt
+
+# Copy configuration
+cp config/servers.yaml.example config/servers.yaml
 ```
 
-### 2. Set Environment Variables
+For detailed installation instructions, see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+
+### Basic Usage
 
 ```bash
-# OCI Configuration
-export OCI_PROFILE=DEFAULT
-export OCI_REGION=uk-london-1
+# Start with auto-discovery (discovers MCP servers in MCP_BASE_PATH)
+MCP_BASE_PATH=/path/to/mcp/projects python mcp_http_gateway.py
 
-# Agent Configuration (for real LLM testing)
-export FINOPS_AGENT_ID=ocid1.genaiagent.oc1.uk-london-1.xxxxx
-export FINOPS_AGENT_ENDPOINT_ID=ocid1.genaiagentendpoint.oc1.uk-london-1.xxxxx
-export FINOPS_COMPARTMENT_OCID=ocid1.compartment.oc1.xxxxx
+# Start with YAML configuration
+MCP_CONFIG_PATH=config/servers.yaml python mcp_http_gateway.py
 
-# MCP Gateway
-export MCP_GATEWAY_URL=http://localhost:8080
+# Start with custom port
+MCP_GATEWAY_PORT=9000 python mcp_http_gateway.py
 ```
 
-### 3. Start MCP HTTP Gateway
+### Test the Gateway
 
 ```bash
-# Auto-discover local servers
-python mcp_http_gateway.py
+# Health check
+curl http://localhost:8080/health
 
-# Or with YAML config for distributed setup
-MCP_CONFIG_PATH=mcp_servers.yaml python mcp_http_gateway.py
+# List configured servers
+curl http://localhost:8080/servers
+
+# List tools from a specific server
+curl http://localhost:8080/servers/my-server/tools
+
+# Invoke a tool
+curl -X POST http://localhost:8080/servers/my-server/tools/my-tool \
+  -H "Content-Type: application/json" \
+  -d '{"arguments": {"param1": "value1"}}'
 ```
 
-### 4. Run Integration Tests
+## OCI MCP Servers
 
-```bash
-pytest tests/ -v
-```
+This gateway works seamlessly with the **OCI MCP Servers** collection - a comprehensive set of MCP servers for Oracle Cloud Infrastructure operations. These servers provide LLM-friendly tools for cloud management.
 
-## Server Configuration
+### Available OCI MCP Servers
 
-### Configuration Options
+| Server | Description | Key Tools |
+|--------|-------------|-----------|
+| **compute** | Manage OCI compute instances | list_instances, start/stop_instance, get_instance_details |
+| **objectstorage** | Object Storage operations | list_buckets, get_bucket_usage, list_db_backups, create_par |
+| **blockstorage** | Block volume management | list_volumes, create_volume, attach_volume |
+| **network** | VCN and networking | list_vcns, list_subnets, list_security_lists |
+| **db** | Database operations | list_db_systems, get_db_details, list_backups |
+| **loadbalancer** | Load balancer management | list_load_balancers, get_lb_health |
+| **cost** | Cost analysis and reporting | get_cost_summary, forecast_costs, get_usage_report |
+| **security** | Security and IAM | list_policies, list_users, audit_permissions |
+| **inventory** | Resource inventory | get_resource_summary, search_resources |
+| **loganalytics** | Log Analytics queries | search_logs, get_log_groups, create_query |
+| **observability** | Monitoring and APM | get_metrics, list_alarms, query_apm |
+| **agents** | OCI Agent management | list_agents, get_agent_status |
+| **unified** | Cross-service operations | get_environment_summary, health_check_all |
 
-1. **Auto-Discovery** (default) - Automatically discovers local MCP servers
-2. **YAML Config** - Define servers in `mcp_servers.yaml`
-3. **Dynamic** - Add/remove servers at runtime via API
-4. **Programmatic** - Configure via Python code
-
-### Server Types
-
-| Type | Description | Use Case |
-|------|-------------|----------|
-| `stdio` | Local process via stdin/stdout | Local development, same-host deployment |
-| `http` | Remote HTTP endpoint | Distributed deployment, microservices |
-| `sse` | Remote SSE endpoint | Streaming updates, long-running connections |
-| `gateway` | Proxy through another gateway | Multi-gateway, remote access |
-
-### YAML Configuration Example
+### Using OCI MCP Servers with the Gateway
 
 ```yaml
-# mcp_servers.yaml
+# config/servers.yaml - OCI Server Configuration
 servers:
-  # Local STDIO server
+  # OCI Compute Server
+  oci-compute:
+    type: stdio
+    command: python
+    args: ["-m", "mcp_servers.compute.server"]
+    cwd: /path/to/mcp-oci
+    env:
+      OCI_CONFIG_FILE: ~/.oci/config
+      OCI_CONFIG_PROFILE: DEFAULT
+    timeout: 60
+
+  # OCI Object Storage Server
+  oci-objectstorage:
+    type: stdio
+    command: python
+    args: ["-m", "mcp_servers.objectstorage.server"]
+    cwd: /path/to/mcp-oci
+    timeout: 60
+
+  # OCI Database Server
+  oci-db:
+    type: stdio
+    command: python
+    args: ["-m", "mcp_servers.db.server"]
+    cwd: /path/to/mcp-oci
+    timeout: 120
+
+  # OCI Cost Analysis Server
   oci-cost:
     type: stdio
     command: python
     args: ["-m", "mcp_servers.cost.server"]
     cwd: /path/to/mcp-oci
-    env:
-      OCI_PROFILE: DEFAULT
+    timeout: 90
 
-  # Remote HTTP server
-  remote-cost:
-    type: http
-    url: https://remote-host:8080/api/mcp
-    auth:
-      type: bearer
-      token: ${API_TOKEN}
-
-  # Gateway-proxied server
-  gateway-cost:
-    type: gateway
-    gateway_url: https://gateway.example.com:8080
-    server_name: oci-cost
-
-gateways:
-  default:
-    url: http://localhost:8080
-```
-
-### Dynamic Server Addition
-
-```bash
-# Add a gateway-proxied server
-curl -X POST "http://localhost:8080/servers/add/gateway?name=remote-cost&gateway_url=http://remote:8080&server_name=oci-cost"
-
-# Add an HTTP server
-curl -X POST "http://localhost:8080/servers/add/http?name=custom-server&url=http://custom:8080"
-
-# Remove a server
-curl -X DELETE "http://localhost:8080/servers/custom-server"
-```
-
-## Components
-
-### MCP HTTP Gateway (`mcp_http_gateway.py`)
-
-FastAPI server that exposes MCP tools as HTTP endpoints:
-
-| Endpoint | Method | Description |
-|----------|--------|-------------|
-| `/health` | GET | Health check with server types |
-| `/servers` | GET | List configured servers with types |
-| `/servers/{name}` | GET | Server details |
-| `/servers/{name}/tools` | GET | List tools |
-| `/servers/{name}/tools/{tool}` | POST | Invoke tool |
-| `/servers/{name}/resources` | GET | List resources |
-| `/config` | GET | View current configuration |
-| `/config/reload` | POST | Reload YAML config |
-| `/servers/add/stdio` | POST | Add STDIO server |
-| `/servers/add/http` | POST | Add HTTP server |
-| `/servers/add/gateway` | POST | Add gateway server |
-
-### Server Configuration (`server_config.py`)
-
-Configuration management supporting:
-- Multiple server types (STDIO, HTTP, SSE, Gateway)
-- Authentication (Bearer, API Key, Basic, OCI)
-- Environment variable expansion (`${VAR}`)
-- Auto-discovery of local servers
-- YAML configuration files
-
-### Server Connection (`server_connection.py`)
-
-Connection factory and management:
-- Automatic connection type selection
-- Connection pooling
-- Async context managers
-- Resource/tool operations
-
-### Agentic Platform (`agentic_platform.py`)
-
-Unified platform interface:
-- Multi-strategy connection routing
-- OCI GenAI Agent integration
-- Caching and retry logic
-- Tool aggregation across servers
-
-## Usage Examples
-
-### Using Agentic Platform (Python)
-
-```python
-from agentic_platform import AgenticPlatform, ConnectionStrategy
-
-async def main():
-    platform = AgenticPlatform()
-
-    # Configure
-    platform.add_gateway("http://localhost:8080")
-    platform.configure_agent("ocid1.genaiagentendpoint...")
-
-    async with platform:
-        # List all tools across all servers
-        all_tools = await platform.list_all_tools()
-
-        # Call a tool (auto-selects strategy)
-        result = await platform.call_tool("oci-cost", "healthcheck", {})
-
-        # Force a specific strategy
-        result = await platform.call_tool(
-            "oci-cost", "healthcheck", {},
-            strategy=ConnectionStrategy.GATEWAY
-        )
-
-        # Use OCI GenAI Agent for natural language
-        response = await platform.agent_chat(
-            "What are my OCI costs for the last 7 days?"
-        )
-```
-
-### Quick Tool Call
-
-```python
-from agentic_platform import quick_tool_call
-
-result = await quick_tool_call(
-    "oci-cost", "healthcheck", {},
-    gateway_url="http://localhost:8080"
-)
-```
-
-### Direct Connection
-
-```python
-from server_connection import connect_to_server
-
-async with connect_to_server("oci-cost") as conn:
-    tools = await conn.list_tools()
-    result = await conn.call_tool("healthcheck", {})
-```
-
-## Configured MCP Servers
-
-| Server | Description | Default Type |
-|--------|-------------|--------------|
-| `oci-cost` | Cost analysis and budgets | stdio |
-| `oci-compute` | Compute instances | stdio |
-| `oci-network` | VCNs and networking | stdio |
-| `oci-security` | IAM policies and users | stdio |
-| `oci-db` | Databases | stdio |
-| `oci-observability` | Monitoring and alarms | stdio |
-| `oci-inventory` | Resource inventory | stdio |
-| `oci-agents` | GenAI Agents | stdio |
-| `finopsai` | FinOps AI analysis | stdio |
-| `opsi` | Operations Insights | stdio |
-
-## Test Fixtures
-
-```python
-@pytest.fixture
-def oci_config():
-    """OCI configuration from profile"""
-
-@pytest.fixture
-def agent_runtime_client():
-    """OCI GenAI Agent Runtime client"""
-
-@pytest.fixture
-def agent_session():
-    """Fresh agent session per test"""
-
-@pytest.fixture
-def chat_helper():
-    """Helper for sending chat messages"""
-```
-
-## Test Markers
-
-```python
-@pytest.mark.requires_agent  # Requires OCI GenAI Agent
-@pytest.mark.requires_gateway  # Requires MCP HTTP Gateway
-@pytest.mark.slow  # Slow running test
-```
-
-## Deployment Scenarios
-
-### Scenario 1: Single Host (Development)
-
-All MCP servers run locally via STDIO:
-```bash
-python mcp_http_gateway.py
-# Auto-discovers all local servers
-```
-
-### Scenario 2: Remote Servers
-
-Some servers run on remote hosts:
-```yaml
-servers:
-  local-cost:
+  # OCI Log Analytics Server
+  oci-loganalytics:
     type: stdio
     command: python
-    args: ["-m", "mcp_servers.cost.server"]
-
-  remote-compute:
-    type: http
-    url: https://compute-server.internal:8080
+    args: ["-m", "mcp_servers.loganalytics.server"]
+    cwd: /path/to/mcp-oci
+    timeout: 120
 ```
 
-### Scenario 3: Multi-Gateway
-
-Multiple gateways in different regions:
-```yaml
-servers:
-  # Connect to US gateway for US resources
-  us-cost:
-    type: gateway
-    gateway_url: https://us-gateway.example.com:8080
-    server_name: oci-cost
-
-  # Connect to EU gateway for EU resources
-  eu-cost:
-    type: gateway
-    gateway_url: https://eu-gateway.example.com:8080
-    server_name: oci-cost
-```
-
-### Scenario 4: Agent Integration
-
-Use OCI GenAI Agent as the orchestrator:
-```python
-platform = AgenticPlatform()
-platform.add_gateway("http://localhost:8080")
-platform.configure_agent("ocid1.genaiagentendpoint...")
-
-# Agent selects and calls appropriate tools
-response = await platform.agent_chat(
-    "Compare my compute costs across regions"
-)
-```
-
-## New Modules (v2.0)
-
-### Agent Provider Abstraction (`agent_providers.py`)
-
-Multi-LLM provider support for agentic AI integration:
-
-```python
-from agent_providers import ProviderFactory, ProviderType, get_mock_provider
-
-# Use OCI GenAI Agent
-config = ProviderConfig.from_env(ProviderType.OCI_GENAI)
-provider = ProviderFactory.create(config)
-
-# Or use mock provider for testing
-provider = get_mock_provider()
-
-# Unified chat interface
-await provider.initialize()
-session_id = await provider.create_session()
-response = await provider.chat("What are my costs?", session_id=session_id)
-```
-
-Supported providers:
-- **OCI GenAI Agent** - Full OCI integration
-- **Mock Provider** - For testing without API calls
-- Extensible for Anthropic, OpenAI, etc.
-
-### Dynamic Tool Discovery (`tool_discovery.py`)
-
-Auto-discover tools from MCP servers:
-
-```python
-from tool_discovery import ToolDiscovery, ToolTier
-
-discovery = ToolDiscovery(gateway_url="http://localhost:8080")
-
-# Discover all tools
-report = await discovery.discover_all_tools()
-print(f"Found {report.total_tools} tools across {report.total_servers} servers")
-
-# Get tools by tier
-instant_tools = await discovery.get_tools_by_tier(ToolTier.INSTANT)
-
-# Get tools by tag
-cost_tools = await discovery.get_tools_by_tag("cost")
-
-# Detect schema changes
-changes = await discovery.detect_changes(previous_hashes)
-```
-
-Tool tiers:
-- **INSTANT** (<100ms): healthcheck, doctor, ping
-- **FAST** (<1000ms): list_*, get_cache
-- **STANDARD** (<5000ms): typical API calls
-- **SLOW** (<30000ms): analyze_*, comprehensive_*
-- **BACKGROUND** (>30s): build_cache, rebuild_*
-
-### Resilience Patterns (`resilience.py`)
-
-Circuit breaker, retry, and rate limiting:
-
-```python
-from resilience import (
-    CircuitBreaker, RateLimiter, Bulkhead,
-    retry_with_backoff, get_resilient_invoker
-)
-
-# Circuit breaker for a specific tool
-breaker = CircuitBreaker("oci-cost/healthcheck")
-result = await breaker.call(lambda: call_tool(...))
-
-# Retry with exponential backoff
-result = await retry_with_backoff(
-    lambda: call_tool(...),
-    max_retries=3,
-    initial_delay=1.0
-)
-
-# Rate limiter (token bucket)
-limiter = RateLimiter(max_requests=100, period=1.0)
-async with limiter:
-    result = await call_tool(...)
-
-# Combined resilient invoker
-invoker = get_resilient_invoker()
-result = await invoker.invoke(
-    server="oci-cost",
-    tool="get_costs",
-    func=lambda: call_tool(...)
-)
-```
-
-### Observability (`observability.py`)
-
-Structured logging, metrics, and tracing:
-
-```python
-from observability import (
-    get_logger, metrics, tracer, health,
-    trace_request, get_observability_report
-)
-
-# Structured logging
-logger = get_logger("oci-cost", server="oci-cost")
-logger.info("Processing request", tool="get_costs", compartment="root")
-
-# Metrics collection
-metrics.increment("tool.calls", tags={"server": "oci-cost"})
-metrics.histogram("tool.duration_ms", 25.5, tags={"tool": "healthcheck"})
-
-# Request tracing
-with trace_request("tool_call", tool="healthcheck") as span:
-    result = await call_tool(...)
-    span.add_event("completed", result_size=len(result))
-
-# Health aggregation
-health.register("oci-cost")
-health.update("oci-cost", "healthy", latency_ms=5.0)
-
-# Full observability report
-report = get_observability_report()
-```
-
-### Comprehensive Regression Testing (`comprehensive_regression_test.py`)
-
-Full regression testing for all MCP servers:
+### Example: Query OCI Through Gateway
 
 ```bash
-# Run comprehensive tests
-python comprehensive_regression_test.py
+# List all OCI compute instances
+curl -X POST http://localhost:8080/servers/oci-compute/tools/list_instances \
+  -H "Content-Type: application/json" \
+  -d '{"arguments": {"compartment_id": "ocid1.compartment.oc1..example"}}'
 
-# Outputs:
-# - regression_report_YYYYMMDD_HHMMSS.txt
-# - regression_report_YYYYMMDD_HHMMSS.json
+# Get Object Storage usage report
+curl -X POST http://localhost:8080/servers/oci-objectstorage/tools/get_storage_report \
+  -H "Content-Type: application/json" \
+  -d '{"arguments": {}}'
+
+# Query cost summary
+curl -X POST http://localhost:8080/servers/oci-cost/tools/get_cost_summary \
+  -H "Content-Type: application/json" \
+  -d '{"arguments": {"time_range": "LAST_30_DAYS"}}'
 ```
 
-Tests include:
-- Gateway connectivity
-- Server health checks
-- Tool discovery
-- Tool invocation with real arguments
-- Performance metrics
+### OCI MCP Servers Repository
 
-### Performance Benchmarking (`performance_benchmark.py`)
-
-Measure load time and response time:
+Get the full OCI MCP Servers collection:
 
 ```bash
-# Run performance benchmark
-python performance_benchmark.py
-
-# Outputs:
-# - performance_metrics.json
-# - performance_metrics.md
-```
-
-Current benchmarks (14 servers, 235 tools):
-- Average server load time: 911ms
-- Average tool response time: 25ms
-- 100% success rate on healthcheck tools
-
-## Performance Reference
-
-| Category | Tool Example | Target | Actual |
-|----------|-------------|--------|--------|
-| Instant (no OCI) | healthcheck | <100ms | 1-5ms |
-| Fast (cache) | list_oci_profiles | <1000ms | 2ms |
-| Standard (API) | list_instances | <5000ms | 273ms |
-| Slow (complex) | analyze_costs | <30000ms | - |
-
-## Troubleshooting
-
-### Gateway fails to start
-
-Check that all MCP server dependencies are installed:
-```bash
-cd /Users/abirzu/dev/MCP/mcp-oci
+git clone https://github.com/yourorg/mcp-oci.git
+cd mcp-oci
 pip install -e .
 ```
 
-### Tool registration fails
+See [mcp-oci](https://github.com/yourorg/mcp-oci) for detailed documentation on each OCI MCP server.
 
-Verify agent endpoint is ACTIVE:
+## Configuration
+
+### Environment Variables
+
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `MCP_BASE_PATH` | Base path for auto-discovering MCP servers | - |
+| `MCP_CONFIG_PATH` | Path to YAML configuration file | - |
+| `MCP_GATEWAY_PORT` | Gateway HTTP port | 8080 |
+| `MCP_GATEWAY_HOST` | Gateway bind address | 0.0.0.0 |
+| `MCP_OAUTH_ENABLED` | Enable OAuth 2.0 authentication | false |
+| `MCP_OAUTH_ISSUER` | OAuth issuer URL (IDCS/Auth0/etc.) | - |
+| `MCP_OAUTH_AUDIENCE` | Expected JWT audience | - |
+| `MCP_OAUTH_JWKS_URL` | JWKS endpoint for token validation | - |
+
+### YAML Configuration
+
+Create a `servers.yaml` file to configure your MCP servers:
+
+```yaml
+# Server configurations
+servers:
+  # Local STDIO server (spawns process)
+  my-local-server:
+    type: stdio
+    command: python
+    args: ["-m", "my_mcp_server"]
+    cwd: /path/to/server
+    env:
+      API_KEY: ${MY_API_KEY}
+    timeout: 60
+
+  # Remote HTTP server
+  remote-api:
+    type: http
+    url: https://api.example.com/mcp
+    headers:
+      Authorization: Bearer ${API_TOKEN}
+    timeout: 30
+
+  # Remote SSE server
+  streaming-server:
+    type: sse
+    url: https://stream.example.com/events
+    auth:
+      type: bearer
+      token: ${SSE_TOKEN}
+
+  # Gateway-proxied server (through another MCP gateway)
+  proxied-server:
+    type: gateway
+    gateway_url: https://other-gateway.example.com:8080
+    server_name: target-server
+    auth:
+      type: oauth2_client
+      client_id: ${CLIENT_ID}
+      client_secret: ${CLIENT_SECRET}
+      token_url: https://idcs.example.com/oauth2/v1/token
+
+# Gateway configurations (for proxied servers)
+gateways:
+  production:
+    url: https://mcp-gateway.internal:8080
+    auth:
+      type: bearer
+      token: ${GATEWAY_TOKEN}
+    timeout: 60
+```
+
+### Auto-Discovery
+
+When `MCP_BASE_PATH` is set, the gateway automatically discovers MCP servers:
+
+```
+MCP_BASE_PATH/
+├── mcp-oci/
+│   └── mcp_servers/
+│       ├── compute/server.py     → oci-compute
+│       ├── objectstorage/server.py → oci-objectstorage
+│       ├── db/server.py          → oci-db
+│       └── cost/server.py        → oci-cost
+├── project-b/
+│   └── my_mcp/server.py          → project-b
+└── standalone-mcp/
+    └── server.py                 → standalone-mcp
+```
+
+## API Reference
+
+### Health & Status
+
+```http
+GET /health
+```
+Returns gateway health status, server count, and OAuth status.
+
+```http
+GET /servers
+```
+Lists all configured MCP servers with their type and status.
+
+### Tool Operations
+
+```http
+GET /servers/{server_name}/tools
+```
+Lists all tools available from a specific server.
+
+```http
+POST /servers/{server_name}/tools/{tool_name}
+Content-Type: application/json
+
+{
+  "arguments": {
+    "param1": "value1",
+    "param2": "value2"
+  }
+}
+```
+Invokes a tool and returns the result.
+
+### OAuth Endpoints (when enabled)
+
+```http
+GET /auth/status
+```
+Returns OAuth configuration status.
+
+```http
+GET /auth/me
+Authorization: Bearer <token>
+```
+Returns information about the authenticated user.
+
+## OAuth 2.0 Security
+
+Enable OAuth to secure your gateway:
+
 ```bash
-oci generative-ai-agent agent-endpoint get --agent-endpoint-id $FINOPS_AGENT_ENDPOINT_ID
+# Environment configuration
+export MCP_OAUTH_ENABLED=true
+export MCP_OAUTH_ISSUER=https://identity.oraclecloud.com/
+export MCP_OAUTH_AUDIENCE=https://my-gateway.example.com
+export MCP_OAUTH_JWKS_URL=https://identity.oraclecloud.com/.well-known/jwks.json
 ```
 
-### Tests skip with "not set"
+Supported authentication methods:
+- **JWT Validation**: Validates tokens against JWKS
+- **Token Introspection**: Optional active token validation
+- **Scope-based Authorization**: Restrict access based on OAuth scopes
 
-Set required environment variables:
+## MCP Inspector Integration
+
+[MCP Inspector](https://github.com/modelcontextprotocol/inspector) is the official debugging tool for MCP servers. Use it to troubleshoot and test your MCP servers before adding them to the gateway.
+
+### Using MCP Inspector
+
 ```bash
-export FINOPS_AGENT_ENDPOINT_ID=ocid1.genaiagentendpoint...
+# Install MCP Inspector
+npm install -g @modelcontextprotocol/inspector
+
+# Inspect a local STDIO server directly
+npx @modelcontextprotocol/inspector python -m my_mcp_server
+
+# Test OCI servers before adding to gateway
+npx @modelcontextprotocol/inspector python -m mcp_servers.compute.server
+npx @modelcontextprotocol/inspector python -m mcp_servers.objectstorage.server
 ```
 
-### Remote server connection fails
+### Why Use MCP Inspector?
 
-1. Check network connectivity
-2. Verify authentication credentials
-3. Check server URL and port
-4. Review gateway logs: `curl http://localhost:8080/health`
+1. **Pre-Gateway Testing**: Test each MCP server independently before adding to gateway
+2. **Schema Validation**: Verify tool input/output schemas are correct
+3. **Error Debugging**: Identify issues in tool implementations
+4. **Performance Analysis**: Profile slow tools or operations
+5. **Interactive Development**: Execute tools with custom parameters during development
 
-### YAML config not loading
+### Inspector + Gateway Workflow
 
-1. Set `MCP_CONFIG_PATH` environment variable
-2. Verify YAML syntax: `python -c "import yaml; yaml.safe_load(open('mcp_servers.yaml'))"`
-3. Check environment variable expansion in config
-
-### Circuit breaker is open
-
-Check the circuit breaker stats:
-```python
-from resilience import get_circuit_breaker
-breaker = get_circuit_breaker("oci-cost/healthcheck")
-print(f"State: {breaker.state}, Failures: {breaker.stats.consecutive_failures}")
-breaker.reset()  # Manual reset if needed
+```
+1. Develop MCP Server
+        │
+        ▼
+2. Test with MCP Inspector ◄─── Debug & Fix Issues
+        │
+        ▼
+3. Add to Gateway Config
+        │
+        ▼
+4. Test via Gateway API
+        │
+        ▼
+5. Deploy to Production
 ```
 
-## Changelog
+## Docker Deployment
 
-### v2.0 (December 2024)
-- Added multi-LLM provider abstraction (`agent_providers.py`)
-- Added dynamic tool discovery (`tool_discovery.py`)
-- Added resilience patterns - circuit breaker, retry, rate limiting (`resilience.py`)
-- Added structured logging and observability (`observability.py`)
-- Added comprehensive regression testing (`comprehensive_regression_test.py`)
-- Added performance benchmarking (`performance_benchmark.py`)
-- Fixed oci-loganalytics server connection issues
-- Updated server_config.py for better auto-discovery
+### Build and Run
 
-### v1.0 (Initial Release)
-- MCP HTTP Gateway for tool exposure
-- Server configuration with YAML support
-- OCI GenAI Agent integration
-- Basic integration tests
+```bash
+# Build
+docker build -t multi-mcp-gateway .
+
+# Run with config
+docker run -p 8080:8080 \
+  -v $(pwd)/config:/config \
+  -e MCP_CONFIG_PATH=/config/servers.yaml \
+  multi-mcp-gateway
+```
+
+### Docker Compose
+
+```yaml
+version: '3.8'
+services:
+  mcp-gateway:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      - MCP_CONFIG_PATH=/config/servers.yaml
+      - MCP_OAUTH_ENABLED=false
+    volumes:
+      - ./config:/config:ro
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+```
+
+## Observability
+
+### OpenTelemetry Integration
+
+```bash
+export OTEL_SERVICE_NAME=multi-mcp-gateway
+export OTEL_EXPORTER_OTLP_ENDPOINT=http://otel-collector:4317
+export OTEL_TRACES_EXPORTER=otlp
+```
+
+### Prometheus Metrics
+
+Metrics exposed on configurable port:
+
+```bash
+curl http://localhost:8081/metrics
+```
+
+Available metrics:
+- `mcp_tool_invocations_total` - Total tool invocations
+- `mcp_tool_duration_seconds` - Tool execution duration
+- `mcp_server_connections_active` - Active connections
+- `mcp_errors_total` - Error count by type
+
+## Project Structure
+
+```
+multi-mcp-gateway/
+├── mcp_http_gateway.py      # Main gateway server
+├── server_config.py         # Server configuration management
+├── server_connection.py     # MCP connection handling
+├── oauth_security.py        # OAuth 2.0 implementation
+├── oci_utilities.py         # OCI helper utilities (optional)
+├── scripts/
+│   └── setup.sh             # Cross-platform setup script
+├── docs/
+│   └── DEPLOYMENT.md        # Full deployment guide
+├── config/
+│   ├── servers.yaml.example # Example configuration
+│   └── .env.example         # Example environment
+├── tests/
+│   └── test_gateway.py
+├── Dockerfile
+├── docker-compose.yml
+├── requirements.txt
+├── pyproject.toml
+├── LICENSE
+└── README.md
+```
+
+## Branch Organization
+
+This repository uses a two-branch strategy:
+
+### `main` Branch (Public Release)
+Contains only the production-ready gateway code:
+- Core gateway modules (`mcp_http_gateway.py`, `server_config.py`, etc.)
+- Configuration examples
+- Docker support
+- Documentation
+
+### `development` Branch
+Contains additional development and testing tools:
+- Performance benchmarks
+- Regression test suites
+- Agent integration tests
+- Internal analysis reports
+
+## Core Modules
+
+| Module | Description |
+|--------|-------------|
+| `mcp_http_gateway.py` | FastAPI server exposing MCP tools as HTTP endpoints |
+| `server_config.py` | Configuration parsing (YAML, env vars, auto-discovery) |
+| `server_connection.py` | MCP protocol handling for STDIO/HTTP/SSE |
+| `oauth_security.py` | JWT validation, JWKS, token introspection |
+| `oci_utilities.py` | OCI SDK helpers and common utilities |
+
+## Contributing
+
+1. Fork the repository
+2. Create a feature branch (`git checkout -b feature/amazing-feature`)
+3. Test with MCP Inspector
+4. Commit your changes (`git commit -m 'Add amazing feature'`)
+5. Push to the branch (`git push origin feature/amazing-feature`)
+6. Open a Pull Request
+
+## License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## Related Projects
+
+- [Model Context Protocol](https://modelcontextprotocol.io/) - MCP specification
+- [MCP Inspector](https://github.com/modelcontextprotocol/inspector) - MCP debugging tool
+- [FastMCP](https://github.com/jlowin/fastmcp) - Python MCP framework
+- [mcp-oci](https://github.com/yourorg/mcp-oci) - OCI MCP Servers collection
+
+## Support
+
+- **Issues**: [GitHub Issues](https://github.com/yourorg/multi-mcp-gateway/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/yourorg/multi-mcp-gateway/discussions)

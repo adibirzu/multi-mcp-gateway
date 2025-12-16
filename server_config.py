@@ -82,6 +82,33 @@ class AuthType(Enum):
     BASIC = "basic"
     API_KEY = "api_key"
     OCI = "oci"              # OCI Request Signature
+    OAUTH2_CLIENT = "oauth2_client"  # OAuth 2.0 Client Credentials
+    OAUTH2_TOKEN = "oauth2_token"    # OAuth 2.0 with pre-fetched token
+
+
+@dataclass
+class OAuth2Config:
+    """OAuth 2.0 configuration"""
+    client_id: Optional[str] = None
+    client_secret: Optional[str] = None
+    token_url: Optional[str] = None
+    scope: Optional[str] = None
+    audience: Optional[str] = None
+    # Cached token
+    _access_token: Optional[str] = None
+    _token_expiry: Optional[float] = None
+
+    @classmethod
+    def from_dict(cls, data: Dict[str, Any]) -> "OAuth2Config":
+        if not data:
+            return cls()
+        return cls(
+            client_id=expand_env_vars(data.get("client_id")),
+            client_secret=expand_env_vars(data.get("client_secret")),
+            token_url=expand_env_vars(data.get("token_url")),
+            scope=data.get("scope"),
+            audience=data.get("audience"),
+        )
 
 
 @dataclass
@@ -94,12 +121,16 @@ class AuthConfig:
     api_key: Optional[str] = None
     api_key_header: str = "X-API-Key"
     oci_profile: str = "DEFAULT"
+    oauth2: Optional[OAuth2Config] = None
 
     @classmethod
     def from_dict(cls, data: Dict[str, Any]) -> "AuthConfig":
         if not data:
             return cls()
         auth_type = AuthType(data.get("type", "none"))
+        oauth2 = None
+        if auth_type in (AuthType.OAUTH2_CLIENT, AuthType.OAUTH2_TOKEN):
+            oauth2 = OAuth2Config.from_dict(data.get("oauth2", data))
         return cls(
             type=auth_type,
             token=expand_env_vars(data.get("token")),
@@ -108,6 +139,7 @@ class AuthConfig:
             api_key=expand_env_vars(data.get("api_key")),
             api_key_header=data.get("api_key_header", "X-API-Key"),
             oci_profile=data.get("oci_profile", "DEFAULT"),
+            oauth2=oauth2,
         )
 
 

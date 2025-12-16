@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List, Union
 from enum import Enum
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, HTTPException, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -53,10 +53,31 @@ from server_config import (
     get_registry,
     configure_from_env,
 )
+from oauth_security import (
+    oauth_middleware,
+    get_current_user,
+    require_scope,
+    get_oauth_status,
+    test_oauth_connectivity,
+    get_oauth_config,
+)
 from server_connection import (
     MCPConnectionManager,
     MCPConnectionFactory,
     connect_to_server,
+)
+from oci_utilities import (
+    CompartmentResolver,
+    CostHelper,
+    InstanceHelper,
+    NetworkHelper,
+    SecurityHelper,
+    DatabaseHelper,
+    StorageHelper,
+    LoadBalancerHelper,
+    ObservabilityHelper,
+    ResourceSummaryHelper,
+    resolve_compartment,
 )
 
 logging.basicConfig(
@@ -79,6 +100,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Add OAuth middleware (enabled via MCP_OAUTH_ENABLED env var)
+app.middleware("http")(oauth_middleware)
 
 
 # ============================================================================
@@ -301,10 +325,12 @@ async def read_server_resource(server_name: str, uri: str) -> Any:
 @app.get("/")
 async def root():
     """Root endpoint with API information"""
+    oauth_config = get_oauth_config()
     return {
         "name": "MCP HTTP Gateway",
-        "version": "2.0.0",
-        "description": "HTTP gateway for MCP servers - supports local STDIO, remote HTTP/SSE, and mixed deployments",
+        "version": "2.1.0",
+        "description": "HTTP gateway for MCP servers - supports local STDIO, remote HTTP/SSE, OAuth 2.0, and mixed deployments",
+        "oauth_enabled": oauth_config.enabled,
         "endpoints": {
             "health": "/health",
             "servers": "/servers",
@@ -315,6 +341,9 @@ async def root():
             "read_resource": "/servers/{server_name}/resources/read?uri=...",
             "config": "/config",
             "reload": "/config/reload",
+            "auth_status": "/auth/status",
+            "auth_test": "/auth/test",
+            "auth_me": "/auth/me",
         }
     }
 
@@ -334,12 +363,39 @@ async def health():
             type_name = config.type.value
             type_counts[type_name] = type_counts.get(type_name, 0) + 1
 
+    # Get OAuth status
+    oauth_config = get_oauth_config()
+
     return {
         "status": "healthy",
         "servers_configured": len(servers),
         "servers": servers,
         "server_types": type_counts,
         "gateways": gateways,
+        "oauth_enabled": oauth_config.enabled,
+    }
+
+
+@app.get("/auth/status")
+async def auth_status():
+    """Get OAuth 2.0 authentication status and configuration"""
+    return get_oauth_status()
+
+
+@app.get("/auth/test")
+async def auth_test():
+    """Test OAuth provider connectivity"""
+    return await test_oauth_connectivity()
+
+
+@app.get("/auth/me")
+async def auth_me(user: dict = Depends(get_current_user)):
+    """Get current authenticated user (requires valid token when OAuth enabled)"""
+    if user is None:
+        return {"authenticated": False, "message": "OAuth is disabled or public endpoint"}
+    return {
+        "authenticated": True,
+        "claims": user,
     }
 
 
@@ -582,6 +638,251 @@ async def invoke_tool_direct(request: Request):
             success=False,
             error=str(e)
         )
+
+
+# ============================================================================
+# Utility Endpoints (Smart Defaults)
+# ============================================================================
+
+@app.get("/util/compartments/resolve/{name}")
+async def resolve_compartment_name(name: str):
+    """
+    Resolve compartment name to OCID.
+
+    Supports:
+    - Exact name: "Adrian_Birzu"
+    - Case-insensitive: "adrian_birzu"
+    - Partial match: "adrian"
+    - OCID passthrough
+    """
+    resolver = CompartmentResolver(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    ocid = await resolver.resolve(name)
+    if ocid:
+        info = await resolver.get_info(name)
+        return {
+            "name": name,
+            "ocid": ocid,
+            "resolved_name": info.name if info else name,
+        }
+    raise HTTPException(status_code=404, detail=f"Compartment not found: {name}")
+
+
+@app.get("/util/compartments/search")
+async def search_compartments(pattern: str):
+    """Search compartments by name pattern"""
+    resolver = CompartmentResolver(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    results = await resolver.search(pattern)
+    return {
+        "pattern": pattern,
+        "count": len(results),
+        "compartments": [
+            {"name": c.name, "ocid": c.ocid, "description": c.description}
+            for c in results[:50]  # Limit to 50 results
+        ]
+    }
+
+
+@app.get("/util/instances/{compartment}")
+async def get_instances_by_compartment(compartment: str):
+    """
+    List instances in a compartment by name.
+
+    Automatically resolves compartment name to OCID.
+    """
+    helper = InstanceHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    instances = await helper.list_instances(compartment)
+    return {
+        "compartment": compartment,
+        "count": len(instances),
+        "instances": instances
+    }
+
+
+@app.get("/util/instances/{compartment}/summary")
+async def get_instances_summary_endpoint(compartment: str):
+    """
+    Get instance summary for a compartment.
+
+    Returns counts by state and shape family.
+    """
+    helper = InstanceHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_instances_summary(compartment)
+
+
+@app.get("/util/instances/{compartment}/stopped")
+async def get_stopped_instances(compartment: str, days: int = 30):
+    """
+    Find stopped instances in a compartment.
+
+    Useful for cost optimization.
+    """
+    helper = InstanceHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    stopped = await helper.find_stopped_instances(compartment, days)
+    return {
+        "compartment": compartment,
+        "stopped_for_days": days,
+        "count": len(stopped),
+        "instances": stopped
+    }
+
+
+@app.get("/util/cost/{compartment}")
+async def get_cost_by_compartment(compartment: str, days: int = 7):
+    """
+    Get cost for a compartment with smart defaults.
+
+    Automatically resolves compartment name and sets time range.
+    """
+    helper = CostHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_compartment_cost(compartment, days)
+
+
+@app.get("/util/cost/summary")
+async def get_cost_summary_smart(compartment: Optional[str] = None, days: int = 7):
+    """
+    Get cost summary with smart defaults.
+
+    If compartment is specified, filters to that compartment.
+    """
+    helper = CostHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_cost_summary(compartment, days)
+
+
+# ============================================================================
+# Network Utility Endpoints
+# ============================================================================
+
+@app.get("/util/network/{compartment}/vcns")
+async def get_vcns_by_compartment(compartment: str):
+    """List VCNs in a compartment by name."""
+    helper = NetworkHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    vcns = await helper.list_vcns(compartment)
+    return {"compartment": compartment, "count": len(vcns), "vcns": vcns}
+
+
+@app.get("/util/network/{compartment}/summary")
+async def get_network_summary_endpoint(compartment: str):
+    """Get network summary for a compartment."""
+    helper = NetworkHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_network_summary(compartment)
+
+
+# ============================================================================
+# Security Utility Endpoints
+# ============================================================================
+
+@app.get("/util/security/{compartment}/policies")
+async def get_policies_by_compartment(compartment: str):
+    """List IAM policies in a compartment by name."""
+    helper = SecurityHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    policies = await helper.list_policies(compartment)
+    return {"compartment": compartment, "count": len(policies), "policies": policies}
+
+
+@app.get("/util/security/{compartment}/cloud-guard")
+async def get_cloud_guard_problems_endpoint(compartment: str, state: str = "ACTIVE"):
+    """Get Cloud Guard problems for a compartment. State: ACTIVE or INACTIVE"""
+    helper = SecurityHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.list_cloud_guard_problems(compartment, state)
+
+
+@app.get("/util/security/{compartment}/summary")
+async def get_security_summary_endpoint(compartment: str):
+    """Get security summary for a compartment."""
+    helper = SecurityHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_security_summary(compartment)
+
+
+# ============================================================================
+# Database Utility Endpoints
+# ============================================================================
+
+@app.get("/util/database/{compartment}/adb")
+async def get_autonomous_databases(compartment: str):
+    """List Autonomous Databases in a compartment by name."""
+    helper = DatabaseHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    adbs = await helper.list_autonomous_databases(compartment)
+    return {"compartment": compartment, "count": len(adbs), "autonomous_databases": adbs}
+
+
+@app.get("/util/database/{compartment}/summary")
+async def get_database_summary_endpoint(compartment: str):
+    """Get database summary for a compartment."""
+    helper = DatabaseHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_database_summary(compartment)
+
+
+# ============================================================================
+# Storage Utility Endpoints
+# ============================================================================
+
+@app.get("/util/storage/{compartment}/volumes")
+async def get_volumes_by_compartment(compartment: str):
+    """List block volumes in a compartment by name."""
+    helper = StorageHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    volumes = await helper.list_volumes(compartment)
+    return {"compartment": compartment, "count": len(volumes), "volumes": volumes}
+
+
+@app.get("/util/storage/{compartment}/summary")
+async def get_storage_summary_endpoint(compartment: str):
+    """Get storage summary for a compartment."""
+    helper = StorageHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_storage_summary(compartment)
+
+
+# ============================================================================
+# Load Balancer Utility Endpoints
+# ============================================================================
+
+@app.get("/util/loadbalancer/{compartment}")
+async def get_loadbalancers_by_compartment(compartment: str):
+    """List load balancers in a compartment by name."""
+    helper = LoadBalancerHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    lbs = await helper.list_load_balancers(compartment)
+    return {"compartment": compartment, "count": len(lbs), "load_balancers": lbs}
+
+
+@app.get("/util/loadbalancer/{compartment}/summary")
+async def get_loadbalancer_summary_endpoint(compartment: str):
+    """Get load balancer summary for a compartment."""
+    helper = LoadBalancerHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_loadbalancer_summary(compartment)
+
+
+# ============================================================================
+# Observability Utility Endpoints
+# ============================================================================
+
+@app.get("/util/observability/{compartment}/alarms")
+async def get_alarms_by_compartment(compartment: str):
+    """List alarms in a compartment by name."""
+    helper = ObservabilityHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    alarms = await helper.list_alarms(compartment)
+    return {"compartment": compartment, "count": len(alarms), "alarms": alarms}
+
+
+@app.get("/util/observability/{compartment}/summary")
+async def get_observability_summary_endpoint(compartment: str):
+    """Get observability summary for a compartment."""
+    helper = ObservabilityHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_observability_summary(compartment)
+
+
+# ============================================================================
+# Unified Resource Summary Endpoint
+# ============================================================================
+
+@app.get("/util/summary/{compartment}")
+async def get_full_resource_summary(compartment: str):
+    """
+    Get complete resource summary for a compartment across all services.
+
+    Returns counts and details for compute, network, security, database,
+    storage, load balancers, and observability.
+    """
+    helper = ResourceSummaryHelper(f"http://localhost:{os.getenv('MCP_GATEWAY_PORT', '8080')}")
+    return await helper.get_full_summary(compartment)
 
 
 # ============================================================================

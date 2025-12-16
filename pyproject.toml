@@ -1,0 +1,101 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "multi-mcp-gateway"
+version = "1.0.0"
+description = "A unified HTTP gateway for managing multiple MCP (Model Context Protocol) servers"
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+authors = [
+    {name = "Multi-MCP Gateway Contributors"}
+]
+keywords = [
+    "mcp",
+    "model-context-protocol",
+    "gateway",
+    "ai",
+    "llm",
+    "tools",
+    "fastapi"
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Framework :: FastAPI",
+]
+
+dependencies = [
+    "fastapi>=0.104.0",
+    "uvicorn[standard]>=0.24.0",
+    "pydantic>=2.0.0",
+    "httpx>=0.25.0",
+    "PyYAML>=6.0",
+    "python-jose[cryptography]>=3.3.0",
+    "mcp>=1.0.0",
+    "anyio>=4.0.0",
+]
+
+[project.optional-dependencies]
+oci = [
+    "oci>=2.120.0",
+]
+observability = [
+    "opentelemetry-api>=1.20.0",
+    "opentelemetry-sdk>=1.20.0",
+    "opentelemetry-instrumentation-fastapi>=0.41b0",
+    "prometheus-client>=0.18.0",
+]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.0.0",
+    "ruff>=0.1.0",
+    "mypy>=1.5.0",
+]
+all = [
+    "multi-mcp-gateway[oci,observability,dev]",
+]
+
+[project.urls]
+Homepage = "https://github.com/yourorg/multi-mcp-gateway"
+Documentation = "https://github.com/yourorg/multi-mcp-gateway#readme"
+Repository = "https://github.com/yourorg/multi-mcp-gateway.git"
+Issues = "https://github.com/yourorg/multi-mcp-gateway/issues"
+
+[project.scripts]
+mcp-gateway = "mcp_http_gateway:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["mcp_http_gateway*", "server_config*", "server_connection*", "oauth_security*"]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+
+[tool.ruff]
+line-length = 100
+select = ["E", "F", "I", "N", "W", "UP"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_ignores = true
+disallow_untyped_defs = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]
+addopts = "-v --cov=. --cov-report=term-missing"

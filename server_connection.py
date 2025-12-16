@@ -36,11 +36,86 @@ from server_config import (
     GatewayServerConfig,
     ServerType,
     AuthType,
+    AuthConfig,
+    OAuth2Config,
     MCPServerRegistry,
     get_registry,
 )
 
 logger = logging.getLogger(__name__)
+
+
+async def get_oauth2_token(auth: AuthConfig) -> str:
+    """
+    Fetch OAuth 2.0 access token using client credentials flow.
+
+    Handles token caching and refresh automatically.
+    """
+    import time
+
+    if not auth.oauth2:
+        raise ValueError("OAuth2 config not provided")
+
+    oauth2 = auth.oauth2
+
+    # Check if we have a cached, valid token
+    if oauth2._access_token and oauth2._token_expiry:
+        if time.time() < oauth2._token_expiry - 60:  # 60s buffer
+            return oauth2._access_token
+
+    # Fetch new token
+    async with httpx.AsyncClient() as client:
+        data = {
+            "grant_type": "client_credentials",
+            "client_id": oauth2.client_id,
+            "client_secret": oauth2.client_secret,
+        }
+        if oauth2.scope:
+            data["scope"] = oauth2.scope
+        if oauth2.audience:
+            data["audience"] = oauth2.audience
+
+        response = await client.post(
+            oauth2.token_url,
+            data=data,
+            headers={"Content-Type": "application/x-www-form-urlencoded"}
+        )
+        response.raise_for_status()
+        token_data = response.json()
+
+        # Cache the token
+        oauth2._access_token = token_data["access_token"]
+        expires_in = token_data.get("expires_in", 3600)
+        oauth2._token_expiry = time.time() + expires_in
+
+        logger.info(f"Fetched new OAuth2 token, expires in {expires_in}s")
+        return oauth2._access_token
+
+
+async def get_auth_headers(auth: AuthConfig) -> Dict[str, str]:
+    """Get authentication headers based on auth config."""
+    headers = {}
+
+    if auth.type == AuthType.BEARER:
+        headers["Authorization"] = f"Bearer {auth.token}"
+    elif auth.type == AuthType.BASIC:
+        import base64
+        credentials = base64.b64encode(
+            f"{auth.username}:{auth.password}".encode()
+        ).decode()
+        headers["Authorization"] = f"Basic {credentials}"
+    elif auth.type == AuthType.API_KEY:
+        headers[auth.api_key_header] = auth.api_key
+    elif auth.type == AuthType.OAUTH2_CLIENT:
+        token = await get_oauth2_token(auth)
+        headers["Authorization"] = f"Bearer {token}"
+    elif auth.type == AuthType.OAUTH2_TOKEN:
+        if auth.oauth2 and auth.oauth2._access_token:
+            headers["Authorization"] = f"Bearer {auth.oauth2._access_token}"
+        elif auth.token:
+            headers["Authorization"] = f"Bearer {auth.token}"
+
+    return headers
 
 
 class MCPConnection(ABC):
@@ -187,14 +262,12 @@ class HttpConnection(MCPConnection):
         self._client: Optional[httpx.AsyncClient] = None
 
     async def initialize(self) -> None:
-        """Initialize HTTP connection"""
+        """Initialize HTTP connection with OAuth 2.0 support"""
         headers = dict(self.config.headers)
 
-        # Add authentication headers
-        if self.config.auth.type == AuthType.BEARER:
-            headers["Authorization"] = f"Bearer {self.config.auth.token}"
-        elif self.config.auth.type == AuthType.API_KEY:
-            headers[self.config.auth.api_key_header] = self.config.auth.api_key
+        # Add authentication headers (supports OAuth 2.0)
+        auth_headers = await get_auth_headers(self.config.auth)
+        headers.update(auth_headers)
 
         self._client = httpx.AsyncClient(
             base_url=self.config.url,
@@ -270,14 +343,15 @@ class SseConnection(MCPConnection):
         self._context = None
 
     async def initialize(self) -> None:
-        """Initialize SSE connection"""
+        """Initialize SSE connection with OAuth 2.0 support"""
         try:
             from mcp.client.sse import sse_client
             from mcp import ClientSession
 
             headers = dict(self.config.headers)
-            if self.config.auth.type == AuthType.BEARER:
-                headers["Authorization"] = f"Bearer {self.config.auth.token}"
+            # Add authentication headers (supports OAuth 2.0)
+            auth_headers = await get_auth_headers(self.config.auth)
+            headers.update(auth_headers)
 
             self._sse_context = sse_client(
                 url=self.config.url,
@@ -364,14 +438,9 @@ class GatewayConnection(MCPConnection):
         self._client: Optional[httpx.AsyncClient] = None
 
     async def initialize(self) -> None:
-        """Initialize gateway connection"""
-        headers = {}
-
-        # Add authentication
-        if self.config.auth.type == AuthType.BEARER:
-            headers["Authorization"] = f"Bearer {self.config.auth.token}"
-        elif self.config.auth.type == AuthType.API_KEY:
-            headers[self.config.auth.api_key_header] = self.config.auth.api_key
+        """Initialize gateway connection with OAuth 2.0 support"""
+        # Add authentication headers (supports OAuth 2.0)
+        headers = await get_auth_headers(self.config.auth)
 
         self._client = httpx.AsyncClient(
             base_url=self.config.gateway_url,

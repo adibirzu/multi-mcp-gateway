@@ -1,0 +1,145 @@
+# Multi-MCP Gateway - Example Server Configuration
+# Copy this file to servers.yaml and customize for your environment
+
+# ============================================================================
+# Server Configurations
+# ============================================================================
+servers:
+  # ---------------------------------------------------------------------------
+  # Local STDIO Servers (spawn process, communicate via stdin/stdout)
+  # ---------------------------------------------------------------------------
+
+  # Example: Python MCP server as a module
+  my-python-server:
+    type: stdio
+    command: python
+    args: ["-m", "my_mcp_package.server"]
+    cwd: /path/to/project
+    env:
+      # Environment variables for the server
+      API_KEY: ${MY_API_KEY}
+      DEBUG: "false"
+    timeout: 60
+
+  # Example: Node.js MCP server
+  my-node-server:
+    type: stdio
+    command: node
+    args: ["dist/server.js"]
+    cwd: /path/to/node-project
+    timeout: 30
+
+  # Example: Go MCP server binary
+  my-go-server:
+    type: stdio
+    command: /usr/local/bin/my-mcp-server
+    args: ["--config", "/etc/mcp/config.json"]
+    timeout: 60
+
+  # ---------------------------------------------------------------------------
+  # Remote HTTP Servers (connect to HTTP endpoint)
+  # ---------------------------------------------------------------------------
+
+  # Example: Remote MCP server with Bearer token
+  remote-api:
+    type: http
+    url: https://api.example.com/mcp
+    headers:
+      Authorization: Bearer ${REMOTE_API_TOKEN}
+      X-Custom-Header: custom-value
+    timeout: 30
+    verify_ssl: true
+
+  # Example: Internal service with API key
+  internal-service:
+    type: http
+    url: http://internal-mcp.service.local:8080/api
+    auth:
+      type: api_key
+      api_key: ${INTERNAL_API_KEY}
+      api_key_header: X-API-Key
+    timeout: 60
+
+  # ---------------------------------------------------------------------------
+  # Remote SSE Servers (Server-Sent Events)
+  # ---------------------------------------------------------------------------
+
+  # Example: SSE server for real-time updates
+  streaming-server:
+    type: sse
+    url: https://stream.example.com/mcp/events
+    headers:
+      Authorization: Bearer ${SSE_TOKEN}
+    timeout: 120
+
+  # ---------------------------------------------------------------------------
+  # Gateway-Proxied Servers (through another MCP gateway)
+  # ---------------------------------------------------------------------------
+
+  # Example: Server behind a production gateway
+  proxied-production-server:
+    type: gateway
+    gateway_url: https://mcp-gateway.prod.example.com:8080
+    server_name: oci-compute  # Name in the remote gateway
+    auth:
+      type: oauth2_client
+      client_id: ${OAUTH_CLIENT_ID}
+      client_secret: ${OAUTH_CLIENT_SECRET}
+      token_url: https://identity.example.com/oauth2/v1/token
+      scope: mcp:read mcp:write
+    timeout: 60
+
+  # Example: Using named gateway reference
+  proxied-via-named-gateway:
+    type: gateway
+    gateway_url: ${production}  # References gateway below
+    server_name: target-server
+
+# ============================================================================
+# Gateway Configurations (for proxied servers)
+# ============================================================================
+gateways:
+  # Default gateway (used when gateway_url is not specified)
+  default:
+    url: http://localhost:8080
+    timeout: 60
+
+  # Production gateway with OAuth
+  production:
+    url: https://mcp-gateway.prod.example.com:8080
+    auth:
+      type: oauth2_client
+      client_id: ${GATEWAY_CLIENT_ID}
+      client_secret: ${GATEWAY_CLIENT_SECRET}
+      token_url: https://identity.example.com/oauth2/v1/token
+    timeout: 60
+    verify_ssl: true
+
+  # Staging gateway with bearer token
+  staging:
+    url: https://mcp-gateway.staging.example.com:8080
+    auth:
+      type: bearer
+      token: ${STAGING_GATEWAY_TOKEN}
+    timeout: 30
+
+# ============================================================================
+# Authentication Types Reference
+# ============================================================================
+#
+# type: none          - No authentication
+# type: bearer        - Bearer token in Authorization header
+#   token: <token>
+# type: basic         - Basic auth
+#   username: <user>
+#   password: <pass>
+# type: api_key       - API key in custom header
+#   api_key: <key>
+#   api_key_header: X-API-Key  (default)
+# type: oauth2_client - OAuth 2.0 Client Credentials
+#   client_id: <id>
+#   client_secret: <secret>
+#   token_url: <url>
+#   scope: <scopes>  (optional)
+# type: oci           - OCI Request Signature
+#   oci_profile: DEFAULT
